@@ -28,6 +28,19 @@ import { createClippyPop } from "./os/clippyPop";
 import { createDesktopWeather, updateDesktopWeather } from "./os/desktopWeather";
 import { createDesktopVisitors, noteVisit } from "./os/visitorGlobe";
 
+// A page cached from before a deploy asks for chunks the deploy removed; reload once to get the new build.
+window.addEventListener("vite:preloadError", (event) => {
+  const reloadedKey = "mingyun-os:reloaded-for-deploy";
+  try {
+    if (sessionStorage.getItem(reloadedKey)) return;
+    sessionStorage.setItem(reloadedKey, "1");
+  } catch {
+    return;
+  }
+  event.preventDefault();
+  window.location.reload();
+});
+
 let desktopScene: ReturnType<typeof createDesktopScene> | undefined;
 
 function createDesktop(): HTMLElement {
