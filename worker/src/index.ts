@@ -59,9 +59,14 @@ async function hitCount(database: D1Database): Promise<number> {
 }
 
 async function visitStats(database: D1Database) {
-  const [online, monthly, countries, recent] = await database.batch([
+  const [online, today, monthly, total, countries, recent] = await database.batch([
     database.prepare("SELECT COUNT(*) AS count FROM portfolio_visits WHERE last_seen >= datetime('now', '-3 minutes')"),
+    // "Today" starts at midnight Korea time (UTC+9).
+    database.prepare(
+      "SELECT COUNT(*) AS count FROM portfolio_visits WHERE created_at >= datetime('now', '+9 hours', 'start of day', '-9 hours')",
+    ),
     database.prepare("SELECT COUNT(*) AS count FROM portfolio_visits WHERE created_at >= datetime('now', '-30 days')"),
+    database.prepare("SELECT COUNT(*) AS count FROM portfolio_visits"),
     database.prepare(
       "SELECT country, COUNT(*) AS count FROM portfolio_visits WHERE country != 'XX' GROUP BY country ORDER BY count DESC LIMIT 60",
     ),
@@ -69,7 +74,9 @@ async function visitStats(database: D1Database) {
   ]);
   return {
     online: Number((online.results[0] as HitCountRow | undefined)?.count ?? 0),
+    today: Number((today.results[0] as HitCountRow | undefined)?.count ?? 0),
     monthly: Number((monthly.results[0] as HitCountRow | undefined)?.count ?? 0),
+    total: Number((total.results[0] as HitCountRow | undefined)?.count ?? 0),
     countries: (countries.results as unknown as CountryRow[]).map((row) => ({
       code: row.country,
       count: Number(row.count),

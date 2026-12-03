@@ -7,8 +7,8 @@ load, again when the visitor opens another home section or desktop app, and once
 minute as an "online" heartbeat. The Worker stores the tab's session ID, the country
 Cloudflare reports and the list of sections and apps opened. It never stores IP
 addresses or locations finer than the country. GET returns the online count (last 3
-minutes), visitors in the last 30 days, per-country totals and the ten most recent
-visits.
+minutes), visitors today (Korea time), in the last 30 days and in total, per-country
+totals and the ten most recent visits.
 
 ## Local development
 

@@ -82,7 +82,8 @@ export function createGlobe(canvas: HTMLCanvasElement, tooltip: HTMLElement, opt
   let target: [number, number] | null = null;
   let pins: (GlobePin & { lon: number; lat: number; x: number; y: number; visible: boolean })[] = [];
   let hovered: string | null = null;
-  let drag: { x: number; y: number; rotation: [number, number] } | null = null;
+  let drag: { x: number; y: number; rotation: [number, number]; touch: boolean; moved: boolean } | null = null;
+  let tipTimer: number | undefined;
   let onScreen = true;
   let blink = false;
   let last = 0;
@@ -155,6 +156,7 @@ export function createGlobe(canvas: HTMLCanvasElement, tooltip: HTMLElement, opt
   };
 
   const showTooltip = (pin: (typeof pins)[number] | undefined): void => {
+    window.clearTimeout(tipTimer);
     hovered = pin?.code ?? null;
     tooltip.hidden = !pin;
     if (!pin) return;
@@ -169,32 +171,50 @@ export function createGlobe(canvas: HTMLCanvasElement, tooltip: HTMLElement, opt
     draw();
   };
 
+  const pinAt = (event: PointerEvent, reach: number) => {
+    const [x, y] = toCanvas(event);
+    const distance = (pin: (typeof pins)[number]) => Math.hypot(pin.x - x, pin.y - y);
+    return pins
+      .filter((pin) => pin.visible && distance(pin) <= reach)
+      .sort((a, b) => distance(a) - distance(b))[0];
+  };
+
+  // Mouse: drag in any direction, hover a pin for its tooltip. Touch: swipe sideways to turn
+  // (vertical swipes scroll the page), tap a pin to show its tooltip for a few seconds.
   canvas.addEventListener("pointerdown", (event) => {
     if (event.pointerType === "mouse" && event.button !== 0) return;
     target = null;
-    drag = { x: event.clientX, y: event.clientY, rotation: [rotation[0], rotation[1]] };
+    drag = { x: event.clientX, y: event.clientY, rotation: [rotation[0], rotation[1]], touch: event.pointerType !== "mouse", moved: false };
     canvas.setPointerCapture?.(event.pointerId);
     canvas.classList.add("is-dragging");
   });
   canvas.addEventListener("pointermove", (event) => {
     if (drag) {
+      if (!drag.moved && Math.hypot(event.clientX - drag.x, event.clientY - drag.y) < 6) return;
+      drag.moved = true;
       const scale = 180 / canvas.getBoundingClientRect().width;
       rotation[0] = drag.rotation[0] + (event.clientX - drag.x) * scale;
-      rotation[1] = Math.max(-70, Math.min(70, drag.rotation[1] - (event.clientY - drag.y) * scale));
+      if (!drag.touch) rotation[1] = Math.max(-70, Math.min(70, drag.rotation[1] - (event.clientY - drag.y) * scale));
       showTooltip(undefined);
       return;
     }
-    const [x, y] = toCanvas(event);
-    showTooltip(pins.find((pin) => pin.visible && Math.abs(pin.x - x) <= 4 && Math.abs(pin.y - y) <= 4));
+    if (event.pointerType === "mouse") showTooltip(pinAt(event, 4));
   });
   const endDrag = (): void => {
     drag = null;
     canvas.classList.remove("is-dragging");
   };
-  canvas.addEventListener("pointerup", endDrag);
+  canvas.addEventListener("pointerup", (event) => {
+    const tapped = drag?.touch && !drag.moved;
+    endDrag();
+    if (!tapped) return;
+    const pin = pinAt(event, 7);
+    showTooltip(pin);
+    if (pin) tipTimer = window.setTimeout(() => showTooltip(undefined), 3000);
+  });
   canvas.addEventListener("pointercancel", endDrag);
-  canvas.addEventListener("pointerleave", () => {
-    if (!drag) showTooltip(undefined);
+  canvas.addEventListener("pointerleave", (event) => {
+    if (!drag && event.pointerType === "mouse") showTooltip(undefined);
   });
 
   if ("IntersectionObserver" in window) {

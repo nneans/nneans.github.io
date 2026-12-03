@@ -9,7 +9,9 @@ const minGapMs = 6_000;
 
 export interface VisitorStats {
   online: number;
+  today: number;
   monthly: number;
+  total: number;
   countries: { code: string; count: number }[];
   recent: { code: string; trail: string[]; at: string }[];
 }
@@ -32,7 +34,9 @@ export class VisitorStatsClient {
     const data = (await response.json()) as Partial<VisitorStats>;
     return {
       online: Number(data.online) || 0,
+      today: Number(data.today) || 0,
       monthly: Number(data.monthly) || 0,
+      total: Number(data.total) || 0,
       countries: Array.isArray(data.countries) ? data.countries : [],
       recent: Array.isArray(data.recent) ? data.recent : [],
     };
@@ -163,6 +167,12 @@ function flag(code: string): HTMLElement {
 
 type Variant = "home" | "desktop";
 
+const periods = [
+  ["Today", "today"],
+  ["Month", "monthly"],
+  ["Total", "total"],
+] as const;
+
 function createVisitors(variant: Variant, feed: VisitorFeed, globeOptions: GlobeOptions): HTMLElement {
   const panel = node("section", `visitors ${variant}-visitors`);
   panel.setAttribute("aria-label", "Visitors: globe, flag counter and live traffic");
@@ -180,12 +190,24 @@ function createVisitors(variant: Variant, feed: VisitorFeed, globeOptions: Globe
   tooltip.hidden = true;
   screen.append(canvas, tooltip);
 
+  // The middle figure starts at Today; clicking it quietly cycles through Month and Total.
+  let period = 0;
   const stats = node("div", variant === "home" ? "home-stats visitors__stats" : "visitors__stats");
-  const values = (["Online", "Month", "Nations"] as const).map((label) => {
+  const values = (["Online", "Period", "Nations"] as const).map((label) => {
     const value = node("strong", variant === "home" ? "home-stat__screen" : "visitors__value", "—");
-    const caption = node("span", "", label);
+    const caption = node("span", "", label === "Period" ? periods[0][0] : label);
     if (label === "Online") caption.prepend(node("i", "visitors__led"));
-    const stat = node("div", variant === "home" ? "home-stat" : "visitors__stat");
+    const statClass = variant === "home" ? "home-stat" : "visitors__stat";
+    const stat = label === "Period" ? node("button", `${statClass} visitors__period`) : node("div", statClass);
+    if (stat instanceof HTMLButtonElement) {
+      stat.type = "button";
+      stat.title = "Today · Month · Total";
+      stat.addEventListener("click", () => {
+        period = (period + 1) % periods.length;
+        caption.textContent = periods[period][0];
+        render();
+      });
+    }
     if (variant === "home") stat.append(caption, value);
     else stat.append(value, caption);
     stats.append(stat);
@@ -260,7 +282,7 @@ function createVisitors(variant: Variant, feed: VisitorFeed, globeOptions: Globe
     const latest = feed.latest;
     if (latest) {
       values[0].textContent = String(latest.online);
-      values[1].textContent = latest.monthly.toLocaleString("en-US");
+      values[1].textContent = latest[periods[period][1]].toLocaleString("en-US");
       values[2].textContent = String(latest.countries.length);
     }
     globe?.setPins(pins());

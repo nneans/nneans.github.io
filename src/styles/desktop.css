@@ -245,6 +245,7 @@ button.desktop-calendar__day:focus-visible {
   height: 160px;
   image-rendering: pixelated;
   cursor: grab;
+  touch-action: pan-y;
 }
 
 .desktop-visitors .visitors__globe.is-dragging {
@@ -287,6 +288,29 @@ button.desktop-calendar__day:focus-visible {
   font-size: 11px;
   letter-spacing: 0.7px;
   text-transform: uppercase;
+}
+
+.desktop-visitors .visitors__period {
+  padding: 0;
+  background: none;
+  border: 0;
+  color: inherit;
+  font: inherit;
+  text-align: left;
+  text-shadow: inherit;
+  cursor: pointer;
+}
+
+.desktop-visitors .visitors__period:focus-visible {
+  outline: 1px dotted rgb(239 255 255 / 70%);
+  outline-offset: 2px;
+}
+
+@media (hover: hover) {
+  .desktop-visitors .visitors__period:hover span {
+    text-decoration: underline dotted;
+    text-underline-offset: 3px;
+  }
 }
 
 .desktop-visitors .visitors__led {
@@ -333,7 +357,6 @@ button.desktop-calendar__day:focus-visible {
   grid-column: 1 / -1;
   height: 96px;
   overflow-y: auto;
-  overscroll-behavior: contain;
   scrollbar-color: rgb(239 255 255 / 38%) transparent;
   scrollbar-width: thin;
   margin: 0;
@@ -361,8 +384,10 @@ button.desktop-calendar__day:focus-visible {
   cursor: pointer;
 }
 
-.desktop-visitors button.visitors__row:hover {
-  background: rgb(239 255 255 / 12%);
+@media (hover: hover) {
+  .desktop-visitors button.visitors__row:hover {
+    background: rgb(239 255 255 / 12%);
+  }
 }
 
 .desktop-visitors .visitors__flag {

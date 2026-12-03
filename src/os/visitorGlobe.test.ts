@@ -24,7 +24,9 @@ function memoryStorage(): Storage {
 
 const stats = {
   online: 2,
+  today: 5,
   monthly: 1234,
+  total: 9876,
   countries: [
     { code: "KR", count: 40 },
     { code: "US", count: 3 },
@@ -60,9 +62,16 @@ describe("visitor globe", () => {
 
     expect([...panel.querySelectorAll(".home-stat")].map((node) => node.textContent)).toEqual([
       "Online2",
-      "Month1,234",
+      "Today5",
       "Nations2",
     ]);
+    const period = panel.querySelector<HTMLButtonElement>(".visitors__period")!;
+    period.click();
+    expect(period.textContent).toBe("Month1,234");
+    period.click();
+    expect(period.textContent).toBe("Total9,876");
+    period.click();
+    expect(period.textContent).toBe("Today5");
     expect([...panel.querySelectorAll(".visitors__row")].map((row) => row.textContent)).toEqual([
       "South Korea40",
       "United States3",

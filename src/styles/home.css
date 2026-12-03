@@ -228,7 +228,6 @@ body.home-mode {
 .portfolio-home .home-visitors .visitors__list {
   height: 124px;
   overflow-y: auto;
-  overscroll-behavior: contain;
   margin: 0;
   padding: 3px;
   background: #fff;
@@ -241,15 +240,20 @@ body.home-mode {
 .home-visitors .visitors__list li { margin: 0; }
 .home-visitors .visitors__row { display: grid; width: 100%; grid-template-columns: 16px minmax(0, 1fr) auto; align-items: start; gap: 6px; padding: 3px 4px; line-height: 1.5; background: none; border: 0; color: #000; font: inherit; text-align: left; }
 .home-visitors button.visitors__row { cursor: pointer; }
-.home-visitors button.visitors__row:hover { background: var(--selection); color: #fff; }
 .home-visitors button.visitors__row:focus-visible { outline: 1px dotted #000; outline-offset: -1px; }
 .home-visitors .visitors__flag { display: block; width: 16px; height: 12px; margin-top: 2px; outline: 1px solid rgb(0 0 0 / 35%); outline-offset: -1px; }
 .home-visitors .visitors__flag--code { font-size: 9px; line-height: 12px; text-align: center; background: var(--surface-light); }
 .home-visitors .visitors__name { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .home-visitors .visitors__trail { display: block; overflow: hidden; color: var(--shadow); font-size: 11px; line-height: 1.3; text-overflow: ellipsis; }
 .home-visitors .visitors__count { color: var(--active-title); font-variant-numeric: tabular-nums; }
-.home-visitors button.visitors__row:hover .visitors__count { color: inherit; }
 .home-visitors .visitors__empty { padding: 4px; color: var(--deep-shadow); }
+.home-visitors .visitors__period { align-content: start; padding: 0; background: none; border: 0; color: inherit; font-family: inherit; cursor: pointer; }
+.home-visitors .visitors__period:focus-visible { outline: 1px dotted #000; outline-offset: 1px; }
+@media (hover: hover) {
+  .home-visitors .visitors__period:hover span { text-decoration: underline dotted; text-underline-offset: 3px; }
+  .home-visitors button.visitors__row:hover { background: var(--selection); color: #fff; }
+  .home-visitors button.visitors__row:hover .visitors__count { color: inherit; }
+}
 
 @media (pointer: coarse) { .home-hit::after { position: absolute; inset: -10px -8px; content: ""; } }
 
