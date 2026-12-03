@@ -5,6 +5,7 @@ const domTests = [
   "src/home.test.ts",
   "src/os/desktopCalendar.test.ts",
   "src/os/hitCounter.test.ts",
+  "src/os/visitorGlobe.test.ts",
   "src/os/osIntegration.test.ts",
   "src/os/windowManager.test.ts",
 ];

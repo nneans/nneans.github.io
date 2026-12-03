@@ -1,15 +1,9 @@
 import { osConfig } from "../config/os";
 
 export class Clock {
-  private intervalId: number | undefined;
-
   constructor(private readonly element: HTMLTimeElement) {
     this.update();
-    this.intervalId = window.setInterval(() => this.update(), 30_000);
-  }
-
-  destroy(): void {
-    if (this.intervalId !== undefined) window.clearInterval(this.intervalId);
+    window.setInterval(() => this.update(), 30_000);
   }
 
   private update(): void {

@@ -30,7 +30,7 @@ export class SystemController {
   }
 
   async initialize(): Promise<void> {
-    await this.replayBoot();
+    await this.boot.play();
   }
 
   handleAction(action: SystemAction): void {
@@ -39,15 +39,8 @@ export class SystemController {
     if (action === "shutdown") this.shutdown();
   }
 
-  private async replayBoot(): Promise<void> {
-    this.windowManager.setBooting(true);
-    await this.boot.play();
-    this.windowManager.setBooting(false);
-  }
-
   private sleep(): void {
     this.sleepingSince = performance.now();
-    this.windowManager.setSleeping(true);
     this.sleepOverlay.classList.add("is-open");
   }
 
@@ -55,23 +48,19 @@ export class SystemController {
     if (!this.sleepOverlay.classList.contains("is-open")) return;
     if (performance.now() - this.sleepingSince < 350) return;
     this.sleepOverlay.classList.remove("is-open");
-    this.windowManager.setSleeping(false);
   }
 
   private async restart(): Promise<void> {
     this.startMenu?.setOpen(false);
     this.sleepOverlay.classList.remove("is-open");
     this.shutdownOverlay.classList.remove("is-open");
-    this.windowManager.setSleeping(false);
-    this.windowManager.setShutdown(false);
     this.windowManager.closeAllWindows();
     recycleStore.empty();
-    await this.replayBoot();
+    await this.boot.play();
   }
 
   private shutdown(): void {
     this.startMenu?.setOpen(false);
-    this.windowManager.setShutdown(true);
     this.shutdownOverlay.classList.add("is-open");
   }
 

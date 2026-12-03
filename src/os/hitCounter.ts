@@ -2,6 +2,7 @@ const countStorageKey = "mingyun-os:hit-count";
 const recordedStorageKey = "mingyun-os:hit-recorded";
 const remoteVisitorStorageKey = "mingyun-os:remote-hit-visitor";
 const remoteRecordedStorageKey = "mingyun-os:remote-hit-recorded";
+export const hitEvent = "mingyun-os:hit";
 
 export interface HitCounterState {
   count: number;
@@ -87,13 +88,7 @@ export class CloudflareHitCounterStore implements HitCounterStore {
     const existing = this.readStorage(remoteVisitorStorageKey);
     if (existing) return existing;
 
-    const visitorId = typeof crypto.randomUUID === "function"
-      ? crypto.randomUUID()
-      : "xxxxxxxx-xxxx-4xxx-yxxx-xxxxxxxxxxxx".replace(/[xy]/g, (character) => {
-          const random = Math.floor(Math.random() * 16);
-          const value = character === "x" ? random : (random & 0x3) | 0x8;
-          return value.toString(16);
-        });
+    const visitorId = newVisitorId();
     this.writeStorage(remoteVisitorStorageKey, visitorId);
     return visitorId;
   }
@@ -114,6 +109,16 @@ export class CloudflareHitCounterStore implements HitCounterStore {
   }
 }
 
+export function newVisitorId(): string {
+  return typeof crypto.randomUUID === "function"
+    ? crypto.randomUUID()
+    : "xxxxxxxx-xxxx-4xxx-yxxx-xxxxxxxxxxxx".replace(/[xy]/g, (character) => {
+        const random = Math.floor(Math.random() * 16);
+        const value = character === "x" ? random : (random & 0x3) | 0x8;
+        return value.toString(16);
+      });
+}
+
 function normalisedCount(value: unknown): number {
   const count = Number(value);
   return Number.isFinite(count) && count > 0 ? Math.floor(count) : 0;
@@ -130,73 +135,5 @@ async function responseJson(response: Response): Promise<{ count: unknown }> {
 
 export function createDefaultHitCounterStore(storage: Storage = window.localStorage): HitCounterStore {
   const apiUrl = import.meta.env.VITE_HIT_COUNTER_API_URL?.trim();
-  // No local fallback when the API is configured: a browser-local count starting
-  // at 0 would show visitors a fake "#000001" whenever the Worker is down.
   return apiUrl ? new CloudflareHitCounterStore(apiUrl, storage) : new LocalHitCounterStore(storage);
-}
-
-function formattedCount(count: number): string {
-  return Math.max(0, count).toString().padStart(6, "0");
-}
-
-export function createHitCounter(store: HitCounterStore = createDefaultHitCounterStore()): HTMLElement {
-  const widget = document.createElement("section");
-  widget.className = "desktop-hit-counter raised";
-  widget.setAttribute("aria-label", "MingyunOS hit counter");
-
-  const button = document.createElement("button");
-  button.className = "desktop-hit-counter__button classic-button raised";
-  button.type = "button";
-  button.title = "Click to leave your trace on MingyunOS.";
-
-  const digits = document.createElement("output");
-  digits.className = "desktop-hit-counter__digits sunken";
-  digits.setAttribute("aria-label", "Hit count");
-  digits.setAttribute("aria-live", "polite");
-
-  const notice = document.createElement("div");
-  notice.className = "desktop-hit-counter__notice raised";
-  notice.hidden = true;
-  notice.setAttribute("role", "status");
-  notice.setAttribute("aria-live", "polite");
-
-  const noticeTitle = document.createElement("strong");
-  noticeTitle.textContent = "HIT RECORDED!";
-  const noticeText = document.createElement("span");
-  notice.append(noticeTitle, noticeText);
-
-  const render = (state: HitCounterState): void => {
-    digits.value = formattedCount(state.count);
-    digits.textContent = formattedCount(state.count);
-    button.textContent = state.hasHit ? "HIT ✓" : "HIT!";
-    button.disabled = state.hasHit;
-    widget.classList.toggle("is-recorded", state.hasHit);
-  };
-
-  digits.value = "------";
-  digits.textContent = "------";
-  button.textContent = "HIT!";
-  button.disabled = true;
-  const renderOffline = (): void => {
-    button.textContent = "HIT!";
-    button.disabled = true;
-    button.title = "The hit counter is offline right now.";
-  };
-
-  void store.read().then(render, renderOffline);
-
-  button.addEventListener("click", async () => {
-    button.disabled = true;
-    try {
-      const state = await store.leaveHit();
-      render(state);
-      noticeText.textContent = `YOU ARE HIT #${formattedCount(state.count)}`;
-      notice.hidden = false;
-    } catch {
-      renderOffline();
-    }
-  });
-
-  widget.append(button, digits, notice);
-  return widget;
 }

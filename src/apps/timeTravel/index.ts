@@ -12,7 +12,6 @@ interface GalleryFrame {
   key: string;
   entry: TimeTravelEntry;
   photo: TimeTravelPhoto;
-  photoIndex: number;
 }
 
 const filters: MemoryFilter[] = ["All", "Travel", "Conference", "Field Trip", "Event"];
@@ -69,7 +68,6 @@ export function renderTimeTravel(): HTMLElement {
           key: `${entry.id}-${photoIndex}`,
           entry,
           photo,
-          photoIndex,
         })),
       )
       .sort((a, b) => b.photo.date.localeCompare(a.photo.date));

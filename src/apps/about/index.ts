@@ -25,7 +25,10 @@ export function renderAbout(): HTMLElement {
   profile.append(photoFrame, education);
 
   const copy = element("div", "notepad-copy about-copy");
-  portfolio.aboutMe.forEach((paragraph) => {
+  [
+    `HI👋👋, I'm ${portfolio.name}. ${portfolio.introduction[0]}`,
+    `${portfolio.introduction[1]} ${portfolio.workspaceNote}`,
+  ].forEach((paragraph) => {
     const line = element("p");
     const [beforeLab, afterLab] = paragraph.split("BAE LAB");
     if (afterLab === undefined) line.textContent = paragraph;

@@ -217,67 +217,203 @@ button.desktop-calendar__day:focus-visible {
   letter-spacing: 0;
 }
 
-.desktop-hit-counter {
-  position: absolute;
-  z-index: 2;
-  right: 8px;
-  bottom: 8px;
-  display: flex;
-  align-items: center;
-  gap: 5px;
-  padding: 4px;
-  background: var(--surface);
-}
-
-.desktop-hit-counter__button {
-  min-width: 55px;
-  height: 27px;
-  padding-inline: 8px;
-  color: var(--active-title);
-  font-weight: 700;
-}
-
-.desktop-hit-counter__button:disabled {
-  color: #006000;
-  text-shadow: 1px 1px var(--highlight);
-}
-
-.desktop-hit-counter__digits {
+.desktop-visitors {
   display: grid;
-  min-width: 72px;
-  height: 27px;
-  padding: 3px 6px 2px;
-  place-items: center;
-  background: #050505;
-  color: #39ff71;
-  font: 16px/1 var(--font-ui);
-  letter-spacing: 2px;
-  text-shadow: 0 0 4px rgb(57 255 113 / 70%);
+  grid-template-columns: 160px minmax(0, 1fr);
+  gap: 8px 16px;
+  padding-top: 14px;
+  border-top: 1px solid rgb(239 255 255 / 38%);
+  color: rgb(239 255 255 / 84%);
+  text-shadow: 1px 1px 2px rgb(0 0 0 / 55%);
 }
 
-.desktop-hit-counter__notice {
+.desktop-visitors .visitors__header {
+  grid-column: 1 / -1;
+  color: rgb(239 255 255 / 88%);
+  font-size: 14px;
+  letter-spacing: 0.7px;
+  text-transform: uppercase;
+}
+
+.desktop-visitors .visitors__screen {
+  position: relative;
+}
+
+.desktop-visitors .visitors__globe {
+  display: block;
+  width: 160px;
+  height: 160px;
+  image-rendering: pixelated;
+  cursor: grab;
+}
+
+.desktop-visitors .visitors__globe.is-dragging {
+  cursor: grabbing;
+}
+
+.desktop-visitors .visitors__tip {
   position: absolute;
-  top: calc(100% + 5px);
-  right: 0;
-  display: grid;
-  width: 205px;
-  gap: 3px;
-  padding: 7px 9px;
-  background: var(--surface);
+  z-index: 1;
+  padding: 1px 4px;
+  background: #ffffe1;
+  border: 1px solid #000;
   color: #000;
-  line-height: 1.25;
+  font-size: 12px;
+  text-shadow: none;
+  white-space: nowrap;
+  pointer-events: none;
+  transform: translate(-50%, calc(-100% - 8px));
 }
 
-.desktop-hit-counter__notice[hidden] {
-  display: none;
+.desktop-visitors .visitors__stats {
+  display: grid;
+  align-content: center;
+  gap: 12px;
 }
 
-.desktop-hit-counter__notice strong {
-  color: var(--active-title);
+.desktop-visitors .visitors__stat {
+  display: grid;
+  gap: 2px;
 }
 
-.desktop-hit-counter__notice span {
+.desktop-visitors .visitors__value {
+  color: #fff;
+  font-size: 22px;
+  line-height: 1;
+}
+
+.desktop-visitors .visitors__stat span {
+  color: rgb(239 255 255 / 66%);
+  font-size: 11px;
+  letter-spacing: 0.7px;
+  text-transform: uppercase;
+}
+
+.desktop-visitors .visitors__led {
+  display: inline-block;
+  width: 6px;
+  height: 6px;
+  margin: 0 5px 1px 0;
+  background: #39ff71;
+  box-shadow: 0 0 4px rgb(57 255 113 / 70%);
+  animation: desktop-led 1.2s steps(1) infinite;
+}
+
+@keyframes desktop-led {
+  50% { opacity: 0.25; }
+}
+
+.desktop-visitors .visitors__tabs {
+  display: flex;
+  grid-column: 1 / -1;
+  gap: 14px;
+  border-bottom: 1px solid rgb(239 255 255 / 38%);
+}
+
+.desktop-visitors .visitors__tab {
+  margin-bottom: -1px;
+  padding: 0 0 4px;
+  background: none;
+  border: 0;
+  border-bottom: 1px solid transparent;
+  color: rgb(239 255 255 / 55%);
+  font: inherit;
+  font-size: 11px;
+  letter-spacing: 0.7px;
+  text-transform: uppercase;
+  cursor: pointer;
+}
+
+.desktop-visitors .visitors__tab[aria-selected="true"] {
+  border-bottom-color: #fff;
+  color: #fff;
+}
+
+.desktop-visitors .visitors__list {
+  grid-column: 1 / -1;
+  height: 96px;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  scrollbar-color: rgb(239 255 255 / 38%) transparent;
+  scrollbar-width: thin;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  font-size: 12px;
+}
+
+.desktop-visitors .visitors__row {
+  display: grid;
+  width: 100%;
+  grid-template-columns: 16px minmax(0, 1fr) auto;
+  align-items: start;
+  gap: 8px;
+  padding: 3px 2px;
+  background: none;
+  border: 0;
+  color: inherit;
+  font: inherit;
+  text-align: left;
+  text-shadow: inherit;
+}
+
+.desktop-visitors button.visitors__row {
+  cursor: pointer;
+}
+
+.desktop-visitors button.visitors__row:hover {
+  background: rgb(239 255 255 / 12%);
+}
+
+.desktop-visitors .visitors__flag {
+  display: block;
+  width: 16px;
+  height: 12px;
+  margin-top: 1px;
+}
+
+.desktop-visitors .visitors__flag--code {
+  font-size: 9px;
+  line-height: 12px;
+  text-align: center;
+}
+
+.desktop-visitors .visitors__name {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.desktop-visitors .visitors__trail {
+  display: block;
+  overflow: hidden;
+  color: rgb(239 255 255 / 55%);
   font-size: 10px;
+  text-overflow: ellipsis;
+}
+
+.desktop-visitors .visitors__count {
+  color: rgb(239 255 255 / 70%);
+  font-variant-numeric: tabular-nums;
+}
+
+.desktop-visitors .visitors__empty {
+  padding: 3px 2px;
+  color: rgb(239 255 255 / 55%);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .desktop-visitors .visitors__led {
+    animation: none;
+  }
+}
+
+/* Short screens: keep the globe and totals, drop the list so the column clears the taskbar. */
+@media (max-height: 760px) {
+  .desktop-visitors .visitors__tabs,
+  .desktop-visitors .visitors__list {
+    display: none;
+  }
 }
 
 @media (max-width: 900px), (hover: none) and (pointer: coarse) {
@@ -306,31 +442,6 @@ button.desktop-calendar__day:focus-visible {
     min-width: 0;
     min-height: 82px;
   }
-
-  .desktop-hit-counter {
-    right: 8px;
-    top: auto;
-    bottom: 8px;
-    gap: 3px;
-    padding: 2px;
-    z-index: 3;
-  }
-
-  .desktop-hit-counter__button {
-    min-width: 34px;
-    height: 22px;
-    padding-inline: 4px;
-    font-size: 10px;
-  }
-
-  .desktop-hit-counter__digits {
-    min-width: 54px;
-    height: 22px;
-    padding: 2px 3px;
-    font-size: 11px;
-    letter-spacing: 1px;
-  }
-
 }
 
 .desktop-music {

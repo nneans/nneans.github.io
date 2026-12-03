@@ -2,6 +2,8 @@ import { getAppDefinition } from "../apps/registry";
 import { osConfig } from "../config/os";
 import { installMobileTapActivation } from "./mobileTap";
 
+export const windowOpenedEvent = "os:window-opened";
+
 export interface WindowBounds {
   x: number;
   y: number;
@@ -25,10 +27,6 @@ export interface OSState {
   windows: WindowState[];
   activeWindowId: string | null;
   highestZIndex: number;
-  startMenuOpen: boolean;
-  booting: boolean;
-  sleeping: boolean;
-  shutdown: boolean;
 }
 
 type StateListener = (state: Readonly<OSState>) => void;
@@ -48,10 +46,6 @@ export class WindowManager {
     windows: [],
     activeWindowId: null,
     highestZIndex: 100,
-    startMenuOpen: false,
-    booting: osConfig.enableBoot,
-    sleeping: false,
-    shutdown: false,
   };
 
   private listeners = new Set<StateListener>();
@@ -71,9 +65,7 @@ export class WindowManager {
 
   openWindow(appId: string): string {
     const app = getAppDefinition(appId);
-    const existing = app.singleInstance
-      ? this.state.windows.find((candidate) => candidate.appId === appId && candidate.isOpen)
-      : undefined;
+    const existing = this.state.windows.find((candidate) => candidate.appId === appId && candidate.isOpen);
 
     if (existing) {
       this.restoreWindow(existing.id);
@@ -102,6 +94,7 @@ export class WindowManager {
     this.layer.append(element);
     this.state.windows.push(state);
     this.focusWindow(id);
+    document.dispatchEvent(new CustomEvent(windowOpenedEvent, { detail: app.desktopLabel ?? app.title }));
     return id;
   }
 
@@ -233,26 +226,6 @@ export class WindowManager {
     this.state.windows = [];
     this.state.activeWindowId = null;
     this.state.highestZIndex = 100;
-    this.emit();
-  }
-
-  setStartMenuOpen(open: boolean): void {
-    this.state.startMenuOpen = open;
-    this.emit();
-  }
-
-  setBooting(booting: boolean): void {
-    this.state.booting = booting;
-    this.emit();
-  }
-
-  setSleeping(sleeping: boolean): void {
-    this.state.sleeping = sleeping;
-    this.emit();
-  }
-
-  setShutdown(shutdown: boolean): void {
-    this.state.shutdown = shutdown;
     this.emit();
   }
 

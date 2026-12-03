@@ -2,6 +2,14 @@
 
 This Cloudflare Worker stores one HIT per browser UUID in D1.
 
+It also serves the visitor globe at `/api/visits`. Each browser tab posts once on
+load, again when the visitor opens another home section or desktop app, and once a
+minute as an "online" heartbeat. The Worker stores the tab's session ID, the country
+Cloudflare reports and the list of sections and apps opened. It never stores IP
+addresses or locations finer than the country. GET returns the online count (last 3
+minutes), visitors in the last 30 days, per-country totals and the ten most recent
+visits.
+
 ## Local development
 
 ```sh

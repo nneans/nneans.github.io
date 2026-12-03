@@ -78,6 +78,5 @@ describe("clockOnlySnapshot", () => {
     const snapshot = clockOnlySnapshot(busan, new Date("2026-09-19T03:00:00Z"));
     expect(snapshot.sunrise).toBeGreaterThan(0);
     expect(snapshot.sunset).toBeGreaterThan(snapshot.sunrise);
-    expect(snapshot.live).toBe(false);
   });
 });

@@ -15,7 +15,6 @@ import { osConfig } from "./config/os";
 import { BootSequence } from "./os/boot";
 import { Clock } from "./os/clock";
 import { Desktop } from "./os/desktop";
-import { createHitCounter } from "./os/hitCounter";
 import { StartMenu } from "./os/startMenu";
 import { SystemController } from "./os/system";
 import { Taskbar } from "./os/taskbar";
@@ -27,6 +26,7 @@ import { createDesktopScene } from "./os/desktopScene";
 import { createScreensaver } from "./os/screensaver";
 import { createClippyPop } from "./os/clippyPop";
 import { createDesktopWeather, updateDesktopWeather } from "./os/desktopWeather";
+import { createDesktopVisitors, noteVisit } from "./os/visitorGlobe";
 
 let desktopScene: ReturnType<typeof createDesktopScene> | undefined;
 
@@ -73,8 +73,8 @@ function createDesktop(): HTMLElement {
   desktopScene = scene;
   const widgetColumn = document.createElement("div");
   widgetColumn.className = "desktop-widget-column";
-  widgetColumn.append(weather, createDesktopCalendar(), createDesktopMusic());
-  desktopWidgets.append(widgetColumn, createHitCounter());
+  widgetColumn.append(weather, createDesktopCalendar(), createDesktopMusic(), createDesktopVisitors());
+  desktopWidgets.append(widgetColumn);
   desktop.append(scene.element, icons, desktopWidgets);
   return desktop;
 }
@@ -170,6 +170,7 @@ function showRoute(): void {
   document.body.classList.toggle("home-mode", !inDesktop);
   document.title = inDesktop ? "MingyunOS '96 — Desktop" : "Mingyun Kang — Portfolio";
   if (inDesktop) {
+    noteVisit("Desktop");
     if (!replayDesktopBoot) initializeDesktop();
     else if (previousRoute !== "desktop") void replayDesktopBoot();
     return;

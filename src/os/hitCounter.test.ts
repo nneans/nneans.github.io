@@ -1,6 +1,6 @@
 
 import { describe, expect, it } from "vitest";
-import { CloudflareHitCounterStore, createHitCounter, LocalHitCounterStore } from "./hitCounter";
+import { CloudflareHitCounterStore, LocalHitCounterStore } from "./hitCounter";
 
 function memoryStorage(): Storage {
   const values = new Map<string, string>();
@@ -19,25 +19,12 @@ function memoryStorage(): Storage {
 describe("desktop hit counter", () => {
   it("records one local hit and restores it on the next visit", async () => {
     const storage = memoryStorage();
-    const widget = createHitCounter(new LocalHitCounterStore(storage));
-    const button = widget.querySelector<HTMLButtonElement>("button");
+    const store = new LocalHitCounterStore(storage);
 
-    await Promise.resolve();
-    expect(widget.querySelector("output")?.textContent).toBe("000000");
-    expect(button?.textContent).toBe("HIT!");
-
-    button?.click();
-    await Promise.resolve();
-    await Promise.resolve();
-    expect(widget.querySelector("output")?.textContent).toBe("000001");
-    expect(button?.textContent).toBe("HIT ✓");
-    expect(button?.disabled).toBe(true);
-    expect(widget.querySelector("[role='status']")?.textContent).toContain("YOU ARE HIT #000001");
-
-    const restored = createHitCounter(new LocalHitCounterStore(storage));
-    await Promise.resolve();
-    expect(restored.querySelector("output")?.textContent).toBe("000001");
-    expect(restored.querySelector<HTMLButtonElement>("button")?.disabled).toBe(true);
+    await expect(store.read()).resolves.toEqual({ count: 0, hasHit: false });
+    await expect(store.leaveHit()).resolves.toEqual({ count: 1, hasHit: true });
+    await expect(store.leaveHit()).resolves.toEqual({ count: 1, hasHit: true });
+    await expect(new LocalHitCounterStore(storage).read()).resolves.toEqual({ count: 1, hasHit: true });
   });
 
   it("reads and records a deduplicated hit through the Worker API", async () => {
@@ -59,12 +46,10 @@ describe("desktop hit counter", () => {
     expect(visitors.size).toBe(1);
   });
 
-  it("keeps the placeholder instead of a fake count when the API is down", async () => {
+  it("fails instead of inventing a count when the API is down", async () => {
     const fetcher: typeof fetch = async () => new Response(null, { status: 503 });
-    const widget = createHitCounter(new CloudflareHitCounterStore("https://hits.example.com", memoryStorage(), fetcher));
+    const store = new CloudflareHitCounterStore("https://hits.example.com", memoryStorage(), fetcher);
 
-    await new Promise((resolve) => setTimeout(resolve, 0));
-    expect(widget.querySelector("output")?.textContent).toBe("------");
-    expect(widget.querySelector<HTMLButtonElement>("button")?.disabled).toBe(true);
+    await expect(store.read()).rejects.toThrow("503");
   });
 });

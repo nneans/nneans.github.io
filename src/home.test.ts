@@ -47,10 +47,10 @@ it("shows each conference paper with its venue, newest first", () => {
 
 it("splits awards, industry projects and study material into separate sections", () => {
   const home = createHome();
-  const titlesIn = (id: string) => [...home.querySelectorAll(`#${id} .home-dated__body > strong`)].map((node) => node.textContent);
+  const titlesIn = (id: string) => [...home.querySelectorAll(`#${id} .home-rows__body > strong`)].map((node) => node.textContent);
   expect(titlesIn("study")).toContain("Data-Aware LSTM for Predictive Process Monitoring");
   expect(titlesIn("projects")).not.toContain("Data-Aware LSTM for Predictive Process Monitoring");
-  const awardEntries = [...home.querySelectorAll("#awards .home-awards__entry")].map((node) => node.textContent);
+  const awardEntries = [...home.querySelectorAll("#awards .home-rows__sub")].map((node) => node.textContent);
   expect(awardEntries).toContain("기상/환경 데이터를 활용한 하루 전 풍력 발전량 예측");
   expect(awardEntries.some((title) => title?.startsWith("뽀뽀"))).toBe(false);
   expect(titlesIn("projects")).toEqual([

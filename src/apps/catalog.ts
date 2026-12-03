@@ -5,8 +5,6 @@ export interface AppMetadata {
   icon: string;
   defaultWidth: number;
   defaultHeight: number;
-  minWidth?: number;
-  minHeight?: number;
   desktopLabel?: string;
   showInStartMenu?: boolean;
 }
@@ -25,7 +23,7 @@ export const appCatalog = {
   games: { title: "Games", desktopLabel: "Games", icon: icon("dice"), defaultWidth: 520, defaultHeight: 430, showInStartMenu: true },
   napster: { title: "Napster", desktopLabel: "Napster", icon: icon("music"), defaultWidth: 580, defaultHeight: 530, showInStartMenu: true },
   nostalgiaMoments: { title: "Nostalgia Moments — Media Player", desktopLabel: "Nostalgia Moments", icon: icon("video"), defaultWidth: 720, defaultHeight: 520, showInStartMenu: true },
-  timeTravel: { title: "Time Travel — Memory Navigator", desktopLabel: "Time Travel", icon: icon("world"), defaultWidth: 820, defaultHeight: 590, minWidth: 620, minHeight: 460, showInStartMenu: true },
+  timeTravel: { title: "Time Travel — Memory Navigator", desktopLabel: "Time Travel", icon: icon("world"), defaultWidth: 820, defaultHeight: 590, showInStartMenu: true },
   recycleBin: { title: "Recycle Bin", desktopLabel: "Recycle Bin", icon: icon("trash"), defaultWidth: 540, defaultHeight: 360 },
   mines: { title: "Minesweeper", icon: icon("dice"), defaultWidth: 360, defaultHeight: 420 },
   pinball: { title: "Pinball", icon: icon("dice"), defaultWidth: 430, defaultHeight: 390 },

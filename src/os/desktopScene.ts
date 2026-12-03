@@ -45,9 +45,6 @@ export interface DesktopScene {
   element: HTMLElement;
 
   readonly snapshot: WeatherSnapshot | null;
-
-  refresh: () => Promise<WeatherSnapshot>;
-  stop: () => void;
 }
 
 export function createDesktopScene(onUpdate?: (snapshot: WeatherSnapshot) => void): DesktopScene {
@@ -95,7 +92,6 @@ export function createDesktopScene(onUpdate?: (snapshot: WeatherSnapshot) => voi
     scrim,
   );
 
-  let timer: number | undefined;
   let last: WeatherSnapshot | null = null;
 
   const placeBody = (snapshot: WeatherSnapshot): void => {
@@ -137,8 +133,8 @@ export function createDesktopScene(onUpdate?: (snapshot: WeatherSnapshot) => voi
 
   placeBody(clockOnlySnapshot(busan));
   void refresh();
-  timer = window.setInterval(() => void refresh(), refreshInterval);
-  const arcTimer = window.setInterval(() => {
+  window.setInterval(() => void refresh(), refreshInterval);
+  window.setInterval(() => {
     if (last) placeBody(last);
   }, arcInterval);
 
@@ -150,11 +146,6 @@ export function createDesktopScene(onUpdate?: (snapshot: WeatherSnapshot) => voi
     element: scene,
     get snapshot() {
       return last;
-    },
-    refresh,
-    stop: () => {
-      window.clearInterval(timer);
-      window.clearInterval(arcTimer);
     },
   };
 }

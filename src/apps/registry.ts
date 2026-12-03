@@ -22,8 +22,6 @@ import { renderWelcome } from "./welcome";
 import { renderWorkArchive } from "./workArchive";
 
 export interface AppDefinition extends AppMetadata {
-  id: AppId;
-  singleInstance: boolean;
   render: () => HTMLElement;
 }
 
@@ -50,7 +48,7 @@ const renderers: Record<AppId, () => HTMLElement> = {
 };
 
 export const apps = Object.fromEntries(
-  (Object.keys(appCatalog) as AppId[]).map((id) => [id, { id, ...appCatalog[id], singleInstance: true, render: renderers[id] }]),
+  (Object.keys(appCatalog) as AppId[]).map((id) => [id, { ...appCatalog[id], render: renderers[id] }]),
 ) as Record<AppId, AppDefinition>;
 
 export function getAppDefinition(appId: string): AppDefinition {

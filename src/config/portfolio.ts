@@ -1,15 +1,8 @@
-export type ProjectPreview =
-  | {
-      type: "document";
-      pdfUrl: string;
-      pageBaseUrl: string;
-      pageCount: number;
-    }
-  | {
-      type: "video";
-      url: string;
-      poster?: string;
-    };
+export interface ProjectPreview {
+  pdfUrl: string;
+  pageBaseUrl: string;
+  pageCount: number;
+}
 
 export interface Project {
   id: string;
@@ -26,8 +19,7 @@ export interface Project {
   venue?: string;
 
   partner?: string;
-  figure?: { src: string; alt: string };
-  links: { label: string; url: string; download?: string }[];
+  links: { label: string; url: string }[];
   preview?: ProjectPreview;
 }
 
@@ -36,8 +28,7 @@ const documentPreview = (
   filename: string,
   previewId: string,
   pageCount: number,
-): Extract<ProjectPreview, { type: "document" }> => ({
-  type: "document",
+): ProjectPreview => ({
   pdfUrl: `/assets/work-archive/${category}/${filename}`,
   pageBaseUrl: `/assets/work-archive/previews/${previewId}`,
   pageCount,
@@ -92,15 +83,12 @@ export const portfolio = {
   phoneHref: "+821075647880",
   github: "https://github.com/nneans",
   labUrl: "https://pnubaelab.github.io/",
-  about:
-    "Master's student in Industrial Data Engineering at Pusan National University, advised by Professor Hyerim Bae. I work on process mining, time series forecasting, and data analytics across diverse domains, building models that turn operational data into reliable predictions.",
-  aboutMe: [
-    "HI👋👋, I'm Mingyun Kang. I'm a master's student in Industrial Data Engineering at BAE LAB, Pusan National University, advised by Professor Hyerim Bae.",
-    "I work on process mining, time series forecasting, and data analytics across diverse domains, building models that turn operational data into reliable predictions. This space is my digital workspace—documenting research notes, dev projects, travel photos, and other things I enjoy.",
+  introduction: [
+    "I'm a master's student in Industrial Data Engineering at BAE LAB, Pusan National University, advised by Prof. Hyerim Bae.",
+    "I work on process mining, time series forecasting, and data analytics across diverse domains.",
   ],
-  introduction:
-    "I'm a master's student in Industrial Data Engineering at BAE LAB, Pusan National University, advised by Prof. Hyerim Bae. I work on process mining, time series forecasting, and data analytics across diverse domains, building models that turn operational data into reliable predictions.",
-  interests: ["Process Mining", "Time Series Forecasting", "Anomaly Detection", "Agentic AI for Data Analytics"],
+  workspaceNote: "This space is my digital workspace—documenting research notes, dev projects, travel photos, and other things I enjoy.",
+  interests: ["Process Mining", "Time Series Forecasting"],
   education: [
     { degree: "M.S. in Industrial Data Engineering", school: "Pusan National University · BAE LAB", period: "2026.08–Present" },
     { degree: "B.S. in Statistics", school: "Pusan National University", period: "2022.03–2026.08" },
@@ -113,11 +101,11 @@ export const portfolio = {
     },
   ],
   news: [
-    { date: "2026.12", text: "Received 최우수상 in the 2026 POSTECH OIBC 빅데이터 경진대회." },
+    { date: "2026.12", text: "2026 POSTECH OIBC 빅데이터 경진대회 최우수상 수상" },
     { date: "2026.11", text: "Presented PaCT at ICICIC 2026." },
     { date: "2026.08", text: "PaCHITA received the Best Paper Runner-up Award at ASPAI 2026." },
-    { date: "2026.08", text: "Received 장려상 in the 2026년 보훈 공공데이터·AI 활용 아이디어 공모전." },
-    { date: "2026.08", text: "Received 우수상 in the KOSSDA 2026 대학생 데이터 시각화 공모전." },
+    { date: "2026.08", text: "2026년 보훈 공공데이터·AI 활용 아이디어 공모전 장려상 수상" },
+    { date: "2026.08", text: "KOSSDA 2026 대학생 데이터 시각화 공모전 우수상 수상" },
     { date: "2026.07", text: "PaCT was accepted at ICICIC 2026." },
   ],
   projects: [
@@ -128,7 +116,7 @@ export const portfolio = {
       description: "Day-ahead solar power generation forecasting for aggregated small-scale PV resources (VPP).",
       period: "2026.12",
       completedAt: "2026.12",
-      stack: ["Time Series", "Solar Power Forecasting"],
+      stack: ["Time Series", "LightGBM", "Ensemble", "Solar Power Forecasting"],
       awardLabel: "최우수상",
       links: [],
     },
@@ -188,10 +176,10 @@ export const portfolio = {
       title: "이커머스 리뷰 데이터 자동 수집 및 AI 기반 긍·부정 카테고리 분류 대시보드 구축",
       partner: "비비이노베이션",
       description:
-        "An industry project that collects Coupang and Naver Smart Store reviews, classifies sentiment and issue categories with generative-AI prompts, and turns them into a monitoring dashboard, FAQ templates, and detail-page action items.",
+        "An industry project that analyzes 650K Naver Smart Store reviews at the sentence level with a fine-tuned KcELECTRA model and delivers a dashboard of complaint types, evidence reviews, and product-page suggestions.",
       period: "2026.10–11",
       completedAt: "2026.11",
-      stack: ["Generative AI", "Prompt Engineering", "Sentiment Analysis", "Looker Studio"],
+      stack: ["KcELECTRA", "LoRA", "BERTopic", "Sentiment Analysis"],
       links: [],
     },
     {
@@ -294,7 +282,6 @@ export const portfolio = {
       stack: ["Process Mining", "Anomaly Detection", "Transformer", "Patch-Based Learning"],
       awardLabel: "Best Paper Runner-up Award",
       venue: "ASPAI 2026",
-      figure: { src: "/assets/publications/pachita-architecture.webp", alt: "Overview of the PaCHITA framework" },
       links: [
         {
           label: "Slides (PDF)",
@@ -314,7 +301,6 @@ export const portfolio = {
       completedAt: "2026.11",
       stack: ["Process Mining", "Predictive Process Monitoring", "Transformer"],
       venue: "ICICIC 2026",
-      figure: { src: "/assets/publications/pact-architecture.webp", alt: "Proposed PaCT framework" },
       links: [
         {
           label: "Paper (PDF)",

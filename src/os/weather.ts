@@ -21,7 +21,6 @@ export interface WeatherSnapshot {
   sunset: number;
   timeZone: string;
 
-  live: boolean;
 }
 
 export const busan: SkyLocation = {
@@ -126,7 +125,6 @@ export function toSnapshot(data: ForecastResponse, location: SkyLocation, now = 
     sunrise,
     sunset,
     timeZone: location.timeZone,
-    live: true,
   };
 }
 
@@ -141,7 +139,6 @@ export function clockOnlySnapshot(location: SkyLocation, now = new Date()): Weat
     sunrise: 6 * 60 + 20,
     sunset: 18 * 60 + 40,
     timeZone: location.timeZone,
-    live: false,
   };
 }
 

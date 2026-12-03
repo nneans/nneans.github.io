@@ -60,13 +60,12 @@ describe("interactive application registry", () => {
     expect(app.querySelector(".about-copy")?.textContent).toContain("HI👋👋, I'm Mingyun Kang.");
   });
 
-  it("renders the research CV with publications, presentations, and awards", () => {
+  it("renders the research CV with conference papers and awards", () => {
     const app = renderCv();
     expect([...app.querySelectorAll("h2")].map((heading) => heading.textContent)).toEqual([
       "Profile",
       "Education",
       "Conference",
-      "Conference Presentations",
       "Awards",
       "Experience",
     ]);

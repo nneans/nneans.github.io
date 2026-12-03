@@ -6,10 +6,7 @@ import { workArchiveFolders, type WorkArchiveFolder } from "./folders";
 const archiveRoot = "C:\\Mingyun\\Work Archive";
 const isMobileViewport = (): boolean => window.innerWidth <= osConfig.mobileBreakpoint;
 
-function renderDocumentPreview(
-  project: Project,
-  preview: Extract<ProjectPreview, { type: "document" }>,
-): HTMLElement {
+function renderDocumentPreview(project: Project, preview: ProjectPreview): HTMLElement {
   const viewer = element("section", "archive-document-viewer raised");
   viewer.tabIndex = 0;
   viewer.setAttribute("aria-label", `${project.title} document preview`);
@@ -28,13 +25,8 @@ function renderDocumentPreview(
   project.links
     .filter((link) => link.url !== preview.pdfUrl)
     .forEach((link) => {
-      const anchor = externalLink(`${link.label} ${link.download ? "↓" : "↗"}`, link.url);
+      const anchor = externalLink(`${link.label} ↗`, link.url);
       anchor.classList.add("classic-button", "raised", "archive-viewer-open");
-      if (link.download) {
-        anchor.download = link.download;
-        anchor.removeAttribute("target");
-        anchor.removeAttribute("rel");
-      }
       toolbar.append(anchor);
     });
 
@@ -91,42 +83,8 @@ function renderDocumentPreview(
   return viewer;
 }
 
-function renderVideoPreview(
-  project: Project,
-  preview: Extract<ProjectPreview, { type: "video" }>,
-): HTMLElement {
-  const viewer = element("section", "archive-document-viewer archive-video-viewer raised");
-  const toolbar = element("div", "archive-viewer-toolbar");
-  const expand = element("button", "classic-button raised", "⛶ Larger");
-  expand.type = "button";
-  toolbar.append(element("strong", undefined, "Video Preview"), expand);
-
-  const stage = element("div", "archive-viewer-stage sunken");
-  const video = element("video", "archive-viewer-video");
-  video.src = preview.url;
-  video.controls = true;
-  video.playsInline = true;
-  video.preload = "metadata";
-  if (preview.poster) video.poster = preview.poster;
-  video.setAttribute("aria-label", `${project.title} video preview`);
-  stage.append(video);
-  viewer.append(toolbar, stage);
-
-  expand.addEventListener("click", () => {
-    if (document.fullscreenElement === viewer) {
-      void document.exitFullscreen();
-    } else if (viewer.requestFullscreen) {
-      void viewer.requestFullscreen();
-    }
-  });
-  return viewer;
-}
-
 function renderProjectPreview(project: Project): HTMLElement | null {
-  if (!project.preview) return null;
-  return project.preview.type === "document"
-    ? renderDocumentPreview(project, project.preview)
-    : renderVideoPreview(project, project.preview);
+  return project.preview ? renderDocumentPreview(project, project.preview) : null;
 }
 
 function renderProjectDetails(project: Project): HTMLElement {
@@ -152,18 +110,11 @@ function renderProjectDetails(project: Project): HTMLElement {
     details.append(element("p", "project-details__status", project.status));
   }
   details.append(stack);
-  const previewPdfUrl = project.preview?.type === "document" ? project.preview.pdfUrl : null;
-  const detailLinks = previewPdfUrl ? [] : project.links;
+  const detailLinks = project.preview ? [] : project.links;
   if (detailLinks.length) {
     const links = element("div", "project-details__links");
     detailLinks.forEach((link) => {
-      const anchor = externalLink(`${link.label} ${link.download ? "↓" : "↗"}`, link.url);
-      if (link.download) {
-        anchor.download = link.download;
-        anchor.removeAttribute("target");
-        anchor.removeAttribute("rel");
-      }
-      links.append(anchor);
+      links.append(externalLink(`${link.label} ↗`, link.url));
     });
     details.append(links);
   }

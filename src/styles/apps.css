@@ -330,8 +330,7 @@
   place-items: center;
 }
 
-.archive-viewer-image,
-.archive-viewer-video {
+.archive-viewer-image {
   display: block;
   width: 100%;
   height: 100%;

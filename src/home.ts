@@ -1,5 +1,7 @@
 import { workArchiveFolders, type WorkArchiveFolder } from "./apps/workArchive/folders";
 import { portfolio, type Project } from "./config/portfolio";
+import { createDefaultHitCounterStore, hitEvent, type HitCounterState } from "./os/hitCounter";
+import { createVisitorPanel, noteVisit } from "./os/visitorGlobe";
 
 const sections = [
   ["about", "About Me", "info"],
@@ -33,10 +35,22 @@ export function homeSectionId(hash: string): SectionId | null {
   return sections.find(([id]) => id === requested)?.[0] ?? null;
 }
 
+// A section counts as visited for the visitor log once it has stayed current for a moment.
+let sectionVisitTimer: number | undefined;
+
 export function setActiveSection(home: HTMLElement, id: string): void {
   home.querySelectorAll<HTMLAnchorElement>("[data-home-link]").forEach((anchor) => {
-    if (anchor.dataset.homeLink === id) anchor.setAttribute("aria-current", "location");
-    else anchor.removeAttribute("aria-current");
+    if (anchor.dataset.homeLink !== id) return anchor.removeAttribute("aria-current");
+    if (anchor.hasAttribute("aria-current")) return;
+    anchor.setAttribute("aria-current", "location");
+    window.clearTimeout(sectionVisitTimer);
+    sectionVisitTimer = window.setTimeout(() => {
+      if (!home.hidden && anchor.hasAttribute("aria-current")) noteVisit(anchor.textContent ?? id);
+    }, 1500);
+    const nav = anchor.parentElement!;
+    if (nav.scrollWidth <= nav.clientWidth) return;
+    const offset = anchor.getBoundingClientRect().left - nav.getBoundingClientRect().left;
+    nav.scrollTo({ left: nav.scrollLeft + offset - (nav.clientWidth - anchor.offsetWidth) / 2 });
   });
   const title = sections.find(([sectionId]) => sectionId === id)?.[1];
   const label = home.querySelector(".home-document-label");
@@ -86,14 +100,33 @@ function awardTier(label: string): "grand" | "excellence" | "merit" | "paper" {
   return "paper";
 }
 
-function datedItem(date: string, ...content: (Node | string)[]): HTMLLIElement {
-  const item = el("li");
-  const body = el("span", "home-dated__body");
-  body.append(...content);
-  const row = el("span", "home-dated");
-  row.append(el("em", "home-date", date), body);
-  item.append(row);
-  return item;
+interface Row {
+  date: string;
+  body: (Node | string)[];
+  label?: HTMLElement;
+}
+
+function rows(items: Row[]): HTMLUListElement {
+  const list = el("ul", items.some((item) => item.label) ? "home-rows home-rows--labeled" : "home-rows");
+  items.forEach(({ date, body, label }) => {
+    const item = el("li");
+    const main = el("div", "home-rows__body");
+    main.append(...body);
+    item.append(el("span", "home-date", date));
+    if (label) {
+      label.classList.add("home-rows__label");
+      item.append(label);
+    }
+    item.append(main);
+    list.append(item);
+  });
+  return list;
+}
+
+function titled(title: string, sub?: string): HTMLElement[] {
+  const heading = el("strong");
+  title.split(/(\S*·\S*)/).forEach((part, index) => heading.append(index % 2 ? el("span", "home-nowrap", part) : part));
+  return sub ? [heading, el("span", "home-rows__sub", sub)] : [heading];
 }
 
 function authorLine(authors: string): HTMLElement {
@@ -135,6 +168,30 @@ function createStats(): HTMLElement {
   return stats;
 }
 
+function hitLine(): HTMLLIElement {
+  const store = createDefaultHitCounterStore();
+  const item = el("li");
+  const button = el("button", "home-hit");
+  const label = el("span", "home-hit__label", "Hits —");
+  button.type = "button";
+  button.disabled = true;
+  button.append(icon("hit"), label);
+  const render = (state: HitCounterState) => {
+    label.textContent = `Hits ${state.count}`;
+    button.disabled = state.hasHit;
+    button.title = state.hasHit ? "" : "Leave a hit";
+    button.classList.toggle("is-hit", state.hasHit);
+  };
+  void store.read().then(render, () => undefined);
+  window.addEventListener(hitEvent, (event) => render((event as CustomEvent<HitCounterState>).detail));
+  button.addEventListener("click", () => {
+    button.disabled = true;
+    void store.leaveHit().then((state) => window.dispatchEvent(new CustomEvent(hitEvent, { detail: state })), () => undefined);
+  });
+  item.append(button);
+  return item;
+}
+
 function createSidebar(): HTMLElement {
   const sidebar = el("aside", "home-sidebar");
   const title = el("div", "home-panel-title", "Profile");
@@ -152,6 +209,7 @@ function createSidebar(): HTMLElement {
     item.append(icon(iconName), content);
     contacts.append(item);
   });
+  contacts.append(hitLine());
   sidebar.append(
     title,
     photo,
@@ -162,6 +220,16 @@ function createSidebar(): HTMLElement {
     createStats(),
   );
   return sidebar;
+}
+
+// The left column stays sticky; when it is taller than the window it sticks by its bottom edge instead.
+function createAside(): HTMLElement {
+  const aside = el("div", "home-aside");
+  aside.append(createSidebar(), createVisitorPanel());
+  if ("ResizeObserver" in window) {
+    new ResizeObserver(() => aside.style.setProperty("--aside-height", `${aside.offsetHeight}px`)).observe(aside);
+  }
+  return aside;
 }
 
 function createHeader(): HTMLElement {
@@ -190,7 +258,7 @@ function createContent(): HTMLElement {
   content.append(documentTitle);
 
   const about = section(content, "about");
-  const [beforeLab, afterLab] = portfolio.introduction.split("BAE LAB");
+  const [beforeLab, afterLab] = portfolio.introduction.join(" ").split("BAE LAB");
   const introduction = el("p");
   introduction.append(beforeLab, link("BAE LAB", portfolio.labUrl), afterLab);
   const interests = el("ul");
@@ -203,68 +271,39 @@ function createContent(): HTMLElement {
   );
 
   const news = section(content, "news");
-  const newsList = el("ul");
   const awardLabels = [...new Set(awarded().map((item) => item.awardLabel!))].sort((a, b) => b.length - a.length);
   const awardPattern = new RegExp(`(${awardLabels.join("|")})`);
-  portfolio.news.slice(0, 5).forEach((item) => {
-    const parts = item.text.split(awardPattern).map((part, index) =>
-      index % 2 ? el("span", `home-award home-award--${awardTier(part)}`, part) : part);
-    newsList.append(datedItem(`${item.date}:`, ...parts));
-  });
-  news.append(newsList);
+  news.append(rows(portfolio.news.slice(0, 5).map((item) => ({
+    date: item.date,
+    body: item.text.split(awardPattern).map((part, index) =>
+      index % 2 ? el("span", `home-award home-award--${awardTier(part)}`, part) : part),
+  }))));
 
   const publications = section(content, "publications");
   portfolio.projects.filter((item) => item.venue).sort(newestFirst)
     .forEach((item) => publications.append(publication(item)));
 
   const awards = section(content, "awards");
-  const awardTable = el("table", "home-awards");
-  const awardRows = el("tbody");
-  awarded().forEach((item) => {
-    const row = el("tr");
-    const award = el("td");
-    award.append(el("span", `home-award home-award--${awardTier(item.awardLabel!)}`, item.awardLabel!.replace(/ Award$/, "").replace(" Runner-up", "\nRunner-up")));
-    const what = el("td");
-    what.append(el("strong", "", item.venue ?? item.title));
-    const entry = item.venue ? item.title : item.entryTitle;
-    if (entry) what.append(el("span", "home-muted home-awards__entry", entry));
-    row.append(el("td", "home-date", item.completedAt), award, what);
-    awardRows.append(row);
-  });
-  awardTable.append(awardRows);
-  awards.append(awardTable);
+  awards.append(rows(awarded().map((item) => ({
+    date: item.completedAt,
+    label: el("span", `home-award home-award--${awardTier(item.awardLabel!)}`, item.awardLabel!.replace(/ Award$/, "").replace(" Runner-up", "\nRunner-up")),
+    body: titled(item.venue ?? item.title, item.venue ? item.title : item.entryTitle),
+  }))));
 
   const projects = section(content, "projects");
-  const projectList = el("ul");
-  archived("industry-projects").forEach((item) => {
-    const entry: (Node | string)[] = [el("strong", "", item.title)];
-    if (item.partner) entry.push(", ", el("span", "home-muted home-nowrap", item.partner));
-    projectList.append(datedItem(item.period, ...entry));
-  });
-  projects.append(projectList);
+  projects.append(rows(archived("industry-projects").map((item) => ({
+    date: item.period,
+    body: titled(item.title, item.partner),
+  }))));
 
   const study = section(content, "study");
-  const studyList = el("ul");
-  archived("newcomer-study").forEach((item) => {
-    studyList.append(datedItem(item.period, el("strong", "", item.title), " — ", el("span", "home-muted", item.description)));
-  });
-  study.append(studyList);
+  study.append(rows(archived("newcomer-study").map((item) => ({ date: item.period, body: titled(item.title, item.description) }))));
 
   const education = section(content, "education");
-  const educationList = el("ul");
-  portfolio.education.forEach((item) => {
-    const entry = el("li");
-    entry.append(el("strong", "", item.degree), `, ${item.school} (${item.period})`);
-    educationList.append(entry);
-  });
-  education.append(educationList);
+  education.append(rows(portfolio.education.map((item) => ({ date: item.period, body: titled(item.degree, item.school) }))));
 
   const experience = section(content, "experience");
-  const experienceList = el("ul");
-  portfolio.experience.forEach((item) => {
-    experienceList.append(datedItem(`${item.period},`, `${item.organization} · ${item.role}`));
-  });
-  experience.append(experienceList);
+  experience.append(rows(portfolio.experience.map((item) => ({ date: item.period, body: titled(item.organization, item.role) }))));
 
   return content;
 }
@@ -294,8 +333,10 @@ export function createHome(): HTMLElement {
   const home = el("div", "portfolio-home");
   home.id = "home";
   const layout = el("div", "home-layout");
-  layout.append(createSidebar(), createContent());
-  home.append(createHeader(), layout, el("footer", "home-footer", `${portfolio.name} · ${portfolio.email}`));
+  layout.append(createAside(), createContent());
+  const footer = el("footer", "home-footer");
+  footer.textContent = `${portfolio.name} · ${portfolio.email}`;
+  home.append(createHeader(), layout, footer);
   setActiveSection(home, homeSectionId(window.location.hash) ?? "about");
   trackActiveSection(home);
   return home;

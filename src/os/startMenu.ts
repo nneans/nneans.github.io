@@ -46,7 +46,6 @@ export class StartMenu {
     this.element.classList.toggle("is-open", open);
     this.element.setAttribute("aria-hidden", String(!open));
     this.startButton.setAttribute("aria-expanded", String(open));
-    this.windowManager.setStartMenuOpen(open);
     if (open) this.element.querySelector<HTMLButtonElement>("button")?.focus();
   }
 

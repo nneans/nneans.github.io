@@ -7,8 +7,7 @@ const projectById = (id: string) => {
   return project;
 };
 
-const publicationIds = ["pact"];
-const presentationIds = ["aspai-pachita"];
+const conferenceIds = ["pact", "aspai-pachita"];
 const awardIds = [
   "veterans-hospital-analysis",
   "minimum-wage-impact-analysis",
@@ -62,7 +61,7 @@ export function renderCv(): HTMLElement {
   );
   page.append(headerContact);
 
-  page.append(element("h2", undefined, "Profile"), element("p", undefined, portfolio.about));
+  page.append(element("h2", undefined, "Profile"), element("p", undefined, portfolio.introduction.join(" ")));
   page.append(element("h2", undefined, "Education"));
   portfolio.education.forEach((education) => {
     const row = element("div", "resume-entry");
@@ -73,10 +72,7 @@ export function renderCv(): HTMLElement {
   });
 
   page.append(element("h2", undefined, "Conference"));
-  publicationIds.forEach((id) => appendResearchRow(page, id));
-
-  page.append(element("h2", undefined, "Conference Presentations"));
-  presentationIds.forEach((id) => appendResearchRow(page, id));
+  conferenceIds.forEach((id) => appendResearchRow(page, id));
 
   page.append(element("h2", undefined, "Awards"));
   awardIds.forEach((id) => appendAwardRow(page, id));
