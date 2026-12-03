@@ -278,6 +278,8 @@ body.home-mode {
 }
 
 @media (max-width: 700px) {
+  .portfolio-home .home-profile-contacts { flex-wrap: nowrap; justify-content: space-between; gap: 6px; }
+  .home-profile-contacts li { gap: 5px; white-space: nowrap; }
   .portfolio-home { padding-bottom: 20px; }
   .home-header__inner { padding: 8px 16px; }
   .home-nav { flex-wrap: nowrap; overflow-x: auto; }
@@ -295,4 +297,8 @@ body.home-mode {
 @media (max-width: 480px) {
   .home-visitors { display: block; }
   .home-visitors .visitors__stats { margin-top: 10px; }
+}
+
+@media (max-width: 359px) {
+  .portfolio-home .home-profile-contacts { font-size: 11px; }
 }
