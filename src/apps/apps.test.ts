@@ -144,14 +144,14 @@ describe("interactive application registry", () => {
       "2026",
       "2025",
     ]);
-    expect(app.querySelectorAll(".time-travel-gallery-card")).toHaveLength(41);
-    expect(app.querySelectorAll(".time-travel-gallery-card--wide")).toHaveLength(12);
+    expect(app.querySelectorAll(".time-travel-gallery-card")).toHaveLength(42);
+    expect(app.querySelectorAll(".time-travel-gallery-card--wide")).toHaveLength(13);
     expect(app.querySelectorAll(".time-travel-gallery-card--large")).toHaveLength(1);
     expect(app.querySelectorAll(".time-travel-gallery-card--tall")).toHaveLength(26);
     expect(
       [...app.querySelectorAll<HTMLElement>(".time-travel-year-section:first-child .time-travel-photo-row:first-child .time-travel-gallery-card")]
         .map((card) => card.dataset.entryId),
-    ).toEqual(["icicic-2026", "fukuoka-2026", "fukuoka-2026"]);
+    ).toEqual(["icicic-2026", "icicic-2026", "fukuoka-2026"]);
     expect(
       [...app.querySelectorAll<HTMLElement>(".time-travel-year-section:first-child .time-travel-photo-row:nth-child(2) .time-travel-gallery-card")]
         .map((card) => card.dataset.entryId),
@@ -159,7 +159,7 @@ describe("interactive application registry", () => {
     expect(
       [...app.querySelectorAll<HTMLElement>(".time-travel-year-section:first-child .time-travel-photo-row:nth-child(3) .time-travel-gallery-card")]
         .map((card) => card.dataset.entryId),
-    ).toEqual(["veterans-data-award-2026", "aspai-2026", "aspai-2026"]);
+    ).toEqual(["fukuoka-2026", "veterans-data-award-2026", "aspai-2026"]);
     expect(app.querySelector<HTMLElement>('[data-entry-id="mukho-2026"] .time-travel-card-overlay strong')?.textContent).toBe(
       "2026.01.30",
     );
@@ -210,7 +210,7 @@ describe("interactive application registry", () => {
       "Authors: Mingyun Kang, Yongjae Lee, Gibeom Park, Hyerim Bae*",
     );
     expect(app.querySelector(".project-details__status")?.textContent).toBe(
-      "Presented at the 20th International Conference on Innovative Computing, Information and Control (ICICIC 2026)",
+      "Presented at the 20th International Conference on Innovative Computing, Information and Control (ICICIC 2026) · Best Presentation Award",
     );
     app.querySelector<HTMLButtonElement>(".explorer-up")?.click();
 

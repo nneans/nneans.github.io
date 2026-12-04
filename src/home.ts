@@ -286,7 +286,7 @@ function createContent(): HTMLElement {
   const awards = section(content, "awards");
   awards.append(rows(awarded().map((item) => ({
     date: item.completedAt,
-    label: el("span", `home-award home-award--${awardTier(item.awardLabel!)}`, item.awardLabel!.replace(/ Award$/, "").replace(" Runner-up", "\nRunner-up")),
+    label: el("span", `home-award home-award--${awardTier(item.awardLabel!)}`, item.awardLabel!.replace(/ Award$/, "").replace(" Runner-up", "\nRunner-up").replace("Best Presentation", "Best\nPresentation")),
     body: titled(item.venue ?? item.title, item.venue ? item.title : item.entryTitle),
   }))));
 

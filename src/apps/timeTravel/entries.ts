@@ -31,6 +31,13 @@ export const timeTravelEntries: TimeTravelEntry[] = [
       title: "PaCT Presentation at ICICIC 2026",
       description: "Presenting PaCT at the 20th International Conference on Innovative Computing, Information and Control.",
       layout: "wide",
+    }, {
+      src: "/assets/time-travel/2026-11-23-best-presentation-award.webp",
+      alt: "Best Presentation Award certificate from ICICIC 2026",
+      date: "2026.11.23",
+      title: "Best Presentation Award",
+      description: "PaCT received the Best Presentation Award at ICICIC 2026.",
+      layout: "wide",
     }],
   },
   {

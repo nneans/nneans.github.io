@@ -102,7 +102,7 @@ export const portfolio = {
   ],
   news: [
     { date: "2026.12", text: "2026 POSTECH OIBC 빅데이터 경진대회 최우수상 수상" },
-    { date: "2026.11", text: "Presented PaCT at ICICIC 2026." },
+    { date: "2026.11", text: "PaCT received the Best Presentation Award at ICICIC 2026." },
     { date: "2026.08", text: "PaCHITA received the Best Paper Runner-up Award at ASPAI 2026." },
     { date: "2026.08", text: "2026년 보훈 공공데이터·AI 활용 아이디어 공모전 장려상 수상" },
     { date: "2026.08", text: "KOSSDA 2026 대학생 데이터 시각화 공모전 우수상 수상" },
@@ -296,10 +296,12 @@ export const portfolio = {
       description:
         "PaCT is a Transformer-based predictive process monitoring method that uses patch-based multi-channel event-log representations to perform next-activity, remaining-trace, and remaining-runtime prediction.",
       authors: "Mingyun Kang, Yongjae Lee, Gibeom Park, Hyerim Bae*",
-      status: "Presented at the 20th International Conference on Innovative Computing, Information and Control (ICICIC 2026)",
+      status:
+        "Presented at the 20th International Conference on Innovative Computing, Information and Control (ICICIC 2026) · Best Presentation Award",
       period: "2026.07",
       completedAt: "2026.11",
       stack: ["Process Mining", "Predictive Process Monitoring", "Transformer"],
+      awardLabel: "Best Presentation Award",
       venue: "ICICIC 2026",
       links: [
         {

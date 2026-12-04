@@ -67,10 +67,10 @@ it("splits awards, industry projects and study material into separate sections",
 it("shows achievement counts in the sidebar", () => {
   expect(achievementCounts().map(({ label, count }) => [label, count])).toEqual([
     ["Conference", 2],
-    ["Awards", 7],
+    ["Awards", 8],
     ["Projects", 3],
   ]);
   const stats = [...createHome().querySelectorAll(".home-sidebar .home-stat")];
-  expect(stats.map((stat) => stat.textContent)).toEqual(["Conference2", "Awards7", "Projects3"]);
+  expect(stats.map((stat) => stat.textContent)).toEqual(["Conference2", "Awards8", "Projects3"]);
   expect(createHome().querySelectorAll(".home-sidebar .home-stats a")).toHaveLength(0);
 });
