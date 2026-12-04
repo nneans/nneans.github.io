@@ -58,19 +58,21 @@ async function hitCount(database: D1Database): Promise<number> {
   return Number(row?.count ?? 0);
 }
 
+// Midnight Korea time (UTC+9): "today" and the live traffic list both start here.
+const koreaMidnight = "datetime('now', '+9 hours', 'start of day', '-9 hours')";
+
 async function visitStats(database: D1Database) {
   const [online, today, monthly, total, countries, recent] = await database.batch([
     database.prepare("SELECT COUNT(*) AS count FROM portfolio_visits WHERE last_seen >= datetime('now', '-3 minutes')"),
-    // "Today" starts at midnight Korea time (UTC+9).
-    database.prepare(
-      "SELECT COUNT(*) AS count FROM portfolio_visits WHERE created_at >= datetime('now', '+9 hours', 'start of day', '-9 hours')",
-    ),
+    database.prepare(`SELECT COUNT(*) AS count FROM portfolio_visits WHERE created_at >= ${koreaMidnight}`),
     database.prepare("SELECT COUNT(*) AS count FROM portfolio_visits WHERE created_at >= datetime('now', '-30 days')"),
     database.prepare("SELECT COUNT(*) AS count FROM portfolio_visits"),
     database.prepare(
       "SELECT country, COUNT(*) AS count FROM portfolio_visits WHERE country != 'XX' GROUP BY country ORDER BY count DESC LIMIT 60",
     ),
-    database.prepare("SELECT country, trail, last_seen FROM portfolio_visits ORDER BY last_seen DESC LIMIT 10"),
+    database.prepare(
+      `SELECT country, trail, last_seen FROM portfolio_visits WHERE last_seen >= ${koreaMidnight} ORDER BY last_seen DESC LIMIT 10`,
+    ),
   ]);
   return {
     online: Number((online.results[0] as HitCountRow | undefined)?.count ?? 0),

@@ -269,7 +269,7 @@ function createVisitors(variant: Variant, feed: VisitorFeed, globeOptions: Globe
         item.append(flag(visit.code), name, node("span", "visitors__count", relativeTime(visit.at)));
         rows.push(item);
       });
-      if (!rows.length) return empty("No recent visits yet.");
+      if (!rows.length) return empty("No visits yet today.");
     }
     list.replaceChildren(...rows);
     list.scrollTop = 0;
