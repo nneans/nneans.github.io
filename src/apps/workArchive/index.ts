@@ -95,6 +95,9 @@ function renderProjectDetails(project: Project): HTMLElement {
   if (project.entryTitle) {
     completedAt.append(element("span", "project-entry-title", `| ${project.entryTitle}`));
   }
+  if (project.partner) {
+    completedAt.append(element("span", "project-entry-title", `| ${project.partner}`));
+  }
   if (project.awardLabel) {
     completedAt.append(element("span", "project-award-label", project.awardLabel));
   }

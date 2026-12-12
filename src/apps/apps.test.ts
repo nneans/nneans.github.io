@@ -67,18 +67,28 @@ describe("interactive application registry", () => {
       "Education",
       "Conference",
       "Awards",
+      "Projects",
       "Experience",
     ]);
     expect(app.textContent).toContain("Presented at the 20th International Conference on Innovative Computing, Information and Control (ICICIC 2026)");
     expect(app.textContent).toContain("ASPAI 2026");
     expect(app.textContent).toContain("Best Paper Runner-up Award");
-    expect(app.querySelectorAll(".resume-entry--award")).toHaveLength(5);
+    expect(app.querySelector(".resume-header")).not.toBeNull();
+    expect(app.querySelector(".resume-interests")?.textContent).toContain("Process Mining · Time Series Forecasting");
+    expect([...app.querySelectorAll(".resume-entry__authors strong")].map((author) => author.textContent)).toEqual([
+      "Mingyun Kang",
+      "Mingyun Kang",
+    ]);
+    expect(app.querySelectorAll(".resume-entry--award")).toHaveLength(6);
+    expect(app.querySelector(".resume-entry__note")).toBeNull();
+    expect(app.textContent).not.toContain("Does a Minimum Wage Increase Promise a Better Tomorrow?");
     expect([...app.querySelectorAll(".resume-award-label")].map((label) => label.textContent)).toEqual([
-      "장려상",
-      "우수상",
-      "장려상",
-      "우수상",
-      "장려상",
+      "POSTECH OIBC Director's Award · Top 3",
+      "Minister of Patriots and Veterans Affairs Award · Top 5",
+      "SNU KOSSDA Director's Award · Top 7",
+      "Korea East-West Power President's Award · Top 15",
+      "PNU Industrial Mathematics Center Director's Award · Top 3",
+      "Korea Institute for Healthy Family President's Award · Top 7",
     ]);
   });
 
@@ -269,23 +279,32 @@ describe("interactive application registry", () => {
     expect(
       [...app.querySelectorAll(".folder-content-title")].slice(0, 2).map((item) => item.textContent),
     ).toEqual([
-      "2026 POSTECH OIBC 빅데이터 경진대회",
-      "2026년 보훈 공공데이터·AI 활용 아이디어 공모전",
+      "POSTECH OIBC Challenge × 6th POSTECH–UNIST–KAIST AI & Data Science Competition",
+      "Veterans Public Data & AI Idea Contest",
     ]);
     expect(
       [...app.querySelectorAll(".folder-content-list .project-award-label")].map((item) => item.textContent),
-    ).toEqual(["최우수상", "장려상", "우수상", "장려상", "우수상", "장려상"]);
+    ).toEqual([
+      "POSTECH OIBC Director's Award · Top 3",
+      "Minister of Patriots and Veterans Affairs Award · Top 5",
+      "SNU KOSSDA Director's Award · Top 7",
+      "Korea East-West Power President's Award · Top 15",
+      "PNU Industrial Mathematics Center Director's Award · Top 3",
+      "Korea Institute for Healthy Family President's Award · Top 7",
+    ]);
     competitions?.dispatchEvent(new MouseEvent("dblclick", { bubbles: true }));
     expect(app.querySelector(".project-folder span")?.textContent).toBe(
-      "2026.12 2026 POSTECH OIBC 빅데이터 경진대회",
+      "2026.12 POSTECH OIBC Challenge × 6th POSTECH–UNIST–KAIST AI & Data Science Competition",
     );
     app.querySelectorAll<HTMLButtonElement>(".project-folder")[1]?.click();
     expect(app.querySelector(".project-details__meta")?.textContent).toContain(
-      "2026.08| AI 기반 준보훈병원 입지 및 커버리지 분석장려상",
+      "2026.08| AI-Based Location and Coverage Analysis for Quasi-Veterans HospitalsMinister of Patriots and Veterans Affairs Award · Top 5",
     );
     app.querySelectorAll<HTMLButtonElement>(".project-folder")[2]?.click();
     expect(app.querySelector(".project-details__award")).toBeNull();
-    expect(app.querySelector(".project-details__meta .project-award-label")?.textContent).toBe("우수상");
+    expect(app.querySelector(".project-details__meta .project-award-label")?.textContent).toBe(
+      "SNU KOSSDA Director's Award · Top 7",
+    );
     expect(app.querySelector(".app-status")?.textContent).toBe("7 object(s)");
     app.querySelectorAll<HTMLButtonElement>(".project-folder")[5]?.click();
     expect(
@@ -299,8 +318,8 @@ describe("interactive application registry", () => {
     );
     industryProjects?.dispatchEvent(new MouseEvent("dblclick", { bubbles: true }));
     expect([...app.querySelectorAll(".project-folder span")].map((span) => span.textContent).slice(0, 2)).toEqual([
-      "2026.11 이커머스 리뷰 데이터 자동 수집 및 AI 기반 긍·부정 카테고리 분류 대시보드 구축",
-      "2026.07 AI 동작분석 기반 현장 표준작업지도서 구축",
+      "2026.11 Automated E-Commerce Review Collection & AI Sentiment Category Classification Dashboard",
+      "2026.07 AI Motion Analysis-Based Shop-Floor Standard Work Instruction System",
     ]);
     expect(app.querySelector(".app-status")?.textContent).toBe("3 object(s)");
     app.querySelectorAll<HTMLButtonElement>(".project-folder")[1]?.click();

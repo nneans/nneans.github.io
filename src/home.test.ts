@@ -51,14 +51,27 @@ it("splits awards, industry projects and study material into separate sections",
   expect(titlesIn("study")).toContain("Data-Aware LSTM for Predictive Process Monitoring");
   expect(titlesIn("projects")).not.toContain("Data-Aware LSTM for Predictive Process Monitoring");
   const awardEntries = [...home.querySelectorAll("#awards .home-rows__sub")].map((node) => node.textContent);
-  expect(awardEntries).toContain("기상/환경 데이터를 활용한 하루 전 풍력 발전량 예측");
-  expect(awardEntries.some((title) => title?.startsWith("뽀뽀"))).toBe(false);
+  expect(awardEntries).toContain("Korea East-West Power President's Award · Top 15");
+  expect(awardEntries).toContain("Best Presentation Award");
+  expect(awardEntries).toContain("Best Paper Runner-up Award");
+  expect(awardEntries.some((title) => title?.startsWith("PaCT: Patch-Based"))).toBe(false);
+  expect(awardEntries.some((title) => title?.startsWith("BBOBBO"))).toBe(false);
+  expect(home.querySelector("#awards .home-award--grand")).not.toBeNull();
+  expect(home.querySelector("#awards .home-award--excellence")).not.toBeNull();
+  expect(home.querySelector("#awards .home-award--merit")).not.toBeNull();
+  expect(home.querySelector("#awards .home-award--paper")).not.toBeNull();
+  expect(titlesIn("awards")).toContain(
+    "20th International Conference on Innovative Computing, Information and Control (ICICIC 2026)",
+  );
+  expect(titlesIn("awards")).toContain(
+    "2nd Asia-Pacific Symposium on Process and Artificial Intelligence (ASPAI 2026)",
+  );
   expect(titlesIn("projects")).toEqual([
-    "이커머스 리뷰 데이터 자동 수집 및 AI 기반 긍·부정 카테고리 분류 대시보드 구축",
-    "AI 동작분석 기반 현장 표준작업지도서 구축",
-    "한식 레시피 정량 분석 및 AI 기반 맛 모듈 구조화 기획 프로젝트",
+    "Automated E-Commerce Review Collection & AI Sentiment Category Classification Dashboard",
+    "AI Motion Analysis-Based Shop-Floor Standard Work Instruction System",
+    "Quantitative Analysis of Korean Recipes & AI-Based Flavor Module Structuring",
   ]);
-  expect(home.querySelector("#projects")?.textContent).toContain("고모텍(주)");
+  expect(home.querySelector("#projects")?.textContent).toContain("GOMOTEC Co., Ltd.");
   ["awards", "projects", "study"].forEach((id) => expect(home.querySelectorAll(`#${id} a`)).toHaveLength(0));
   expect(home.querySelectorAll("#news li")).toHaveLength(Math.min(5, portfolio.news.length));
   expect(home.querySelector("#news li")?.textContent).toContain(portfolio.news[0].text);
@@ -73,4 +86,19 @@ it("shows achievement counts in the sidebar", () => {
   const stats = [...createHome().querySelectorAll(".home-sidebar .home-stat")];
   expect(stats.map((stat) => stat.textContent)).toEqual(["Conference2", "Awards8", "Projects3"]);
   expect(createHome().querySelectorAll(".home-sidebar .home-stats a")).toHaveLength(0);
+});
+
+it("opens and closes the CV modal directly from the home sidebar", () => {
+  const home = createHome();
+  const modal = home.querySelector<HTMLElement>(".home-modal")!;
+  const trigger = home.querySelector<HTMLButtonElement>(".home-cv-trigger")!;
+  const close = home.querySelector<HTMLButtonElement>(".home-modal__close")!;
+
+  expect(modal.hidden).toBe(true);
+  trigger.click();
+  expect(modal.hidden).toBe(false);
+  expect(modal.querySelector(".resume-page")).not.toBeNull();
+  expect(window.location.hash).toBe("");
+  close.click();
+  expect(modal.hidden).toBe(true);
 });

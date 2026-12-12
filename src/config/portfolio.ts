@@ -15,9 +15,8 @@ export interface Project {
   completedAt: string;
   stack: string[];
   awardLabel?: string;
-
+  awardTier?: "grand" | "excellence" | "merit" | "paper";
   venue?: string;
-
   partner?: string;
   links: { label: string; url: string }[];
   preview?: ProjectPreview;
@@ -101,34 +100,45 @@ export const portfolio = {
     },
   ],
   news: [
-    { date: "2026.12", text: "2026 POSTECH OIBC 빅데이터 경진대회 최우수상 수상" },
+    {
+      date: "2026.12",
+      text: "Received the POSTECH OIBC Director's Award at the POSTECH OIBC Challenge × 6th POSTECH–UNIST–KAIST AI & Data Science Competition.",
+    },
     { date: "2026.11", text: "PaCT received the Best Presentation Award at ICICIC 2026." },
     { date: "2026.08", text: "PaCHITA received the Best Paper Runner-up Award at ASPAI 2026." },
-    { date: "2026.08", text: "2026년 보훈 공공데이터·AI 활용 아이디어 공모전 장려상 수상" },
-    { date: "2026.08", text: "KOSSDA 2026 대학생 데이터 시각화 공모전 우수상 수상" },
+    {
+      date: "2026.08",
+      text: "Received the Minister of Patriots and Veterans Affairs Award at the Veterans Public Data & AI Idea Contest.",
+    },
+    {
+      date: "2026.08",
+      text: "Received the SNU KOSSDA Director's Award at the KOSSDA Undergraduate Data Visualization Contest.",
+    },
     { date: "2026.07", text: "PaCT was accepted at ICICIC 2026." },
   ],
   projects: [
     {
       id: "oibc-solar",
-      title: "2026 POSTECH OIBC 빅데이터 경진대회",
-      entryTitle: "태양광 발전량 하루 전 예측",
+      title: "POSTECH OIBC Challenge × 6th POSTECH–UNIST–KAIST AI & Data Science Competition",
+      entryTitle: "Day-Ahead Solar Power Generation Forecasting",
       description: "Day-ahead solar power generation forecasting for aggregated small-scale PV resources (VPP).",
       period: "2026.12",
       completedAt: "2026.12",
       stack: ["Time Series", "LightGBM", "Ensemble", "Solar Power Forecasting"],
-      awardLabel: "최우수상",
+      awardLabel: "POSTECH OIBC Director's Award · Top 3",
+      awardTier: "grand",
       links: [],
     },
     {
       id: "wind-power",
-      title: "2025 B.D.A x 동서발전 x 60Hz 풍력 발전량 예측 공모전",
-      entryTitle: "기상/환경 데이터를 활용한 하루 전 풍력 발전량 예측",
+      title: "B.D.A × Korea East-West Power × 60Hz Wind Power Forecasting Competition",
+      entryTitle: "Day-Ahead Wind Power Generation Forecasting Using Weather & Environmental Data",
       description: "A time-aware weighted ensemble using LightGBM and XGBoost with physics-informed and lag features.",
       period: "2025.12",
       completedAt: "2025.12",
       stack: ["Time Series", "XGBoost", "LightGBM", "Feature Engineering"],
-      awardLabel: "장려상",
+      awardLabel: "Korea East-West Power President's Award · Top 15",
+      awardTier: "merit",
       links: [
         {
           label: "Slides (PDF)",
@@ -139,8 +149,8 @@ export const portfolio = {
     },
     {
       id: "k-recipe2vec",
-      title: "한식 레시피 정량 분석 및 AI 기반 맛 모듈 구조화 기획 프로젝트",
-      partner: "(주)웨이브앤바이브",
+      title: "Quantitative Analysis of Korean Recipes & AI-Based Flavor Module Structuring",
+      partner: "WAVE&VIBE Co., Ltd.",
       description: "A Korean ingredient-substitution system that learns recipe context with Word2Vec and Doc2Vec.",
       period: "2025.10–12",
       completedAt: "2025.12",
@@ -156,8 +166,8 @@ export const portfolio = {
     },
     {
       id: "ai-work-instruction",
-      title: "AI 동작분석 기반 현장 표준작업지도서 구축",
-      partner: "고모텍(주)",
+      title: "AI Motion Analysis-Based Shop-Floor Standard Work Instruction System",
+      partner: "GOMOTEC Co., Ltd.",
       description:
         "An industry project that analyzes work and waiting segments and postural strain from shop-floor videos, delivering a digital work-instruction system in Korean, English, and Nepali.",
       period: "2026.05–07",
@@ -173,8 +183,8 @@ export const portfolio = {
     },
     {
       id: "review-sentiment-dashboard",
-      title: "이커머스 리뷰 데이터 자동 수집 및 AI 기반 긍·부정 카테고리 분류 대시보드 구축",
-      partner: "비비이노베이션",
+      title: "Automated E-Commerce Review Collection & AI Sentiment Category Classification Dashboard",
+      partner: "BB INNOVATION Co., Ltd.",
       description:
         "An industry project that analyzes 650K Naver Smart Store reviews at the sentence level with a fine-tuned KcELECTRA model and delivers a dashboard of complaint types, evidence reviews, and product-page suggestions.",
       period: "2026.10–11",
@@ -197,7 +207,7 @@ export const portfolio = {
     {
       id: "kb-ai",
       title: "KB AI Challenge",
-      entryTitle: "뽀뽀 For Foreigner: 외국인 고객을 위한 음성인식 기반 챗봇",
+      entryTitle: "BBOBBO For Foreigner: Voice-Based Multilingual Chatbot for Foreign Customers",
       description: "A multilingual voice chatbot using Whisper, NLLB, OCR, Ko-SBERT, and retrieval-augmented generation.",
       period: "2025.06–08",
       completedAt: "2025.08",
@@ -213,13 +223,14 @@ export const portfolio = {
     },
     {
       id: "pressure-index",
-      title: "2025년 지·산·학 연계 산업 수학 데이터 탐구 경진대회",
-      entryTitle: "부산광역시 구별 영업압박도 지수 모형 개발",
+      title: "Industry–Academia Industrial Mathematics & Data Exploration Competition",
+      entryTitle: "District-Level Business Pressure Index Modeling for Busan",
       description: "A district-level early warning index for closure risk based on land price, card sales, and foot-traffic data.",
       period: "2025.11",
       completedAt: "2025.11",
       stack: ["Public Data", "Ridge Regression", "Visualization"],
-      awardLabel: "우수상",
+      awardLabel: "PNU Industrial Mathematics Center Director's Award · Top 3",
+      awardTier: "excellence",
       links: [
         {
           label: "Slides (PDF)",
@@ -230,13 +241,14 @@ export const portfolio = {
     },
     {
       id: "family-policy",
-      title: "제1회 공공데이터 활용 가족정책 아이디어 공모전",
-      entryTitle: "공공데이터 기반 무자녀 가구 맞춤형 가족지원 정책 제안",
+      title: "1st Public Data Family Policy Idea Contest",
+      entryTitle: "Public Data-Based Tailored Family Support Policy for Child-Free Households",
       description: "A public-data analysis and policy proposal addressing support gaps for child-free newlywed households.",
       period: "2024.11",
       completedAt: "2024.11",
       stack: ["Public Data", "Policy Analysis", "Visualization"],
-      awardLabel: "장려상",
+      awardLabel: "Korea Institute for Healthy Family President's Award · Top 7",
+      awardTier: "merit",
       links: [],
     },
     {
@@ -281,6 +293,7 @@ export const portfolio = {
       completedAt: "2026.08",
       stack: ["Process Mining", "Anomaly Detection", "Transformer", "Patch-Based Learning"],
       awardLabel: "Best Paper Runner-up Award",
+      awardTier: "paper",
       venue: "ASPAI 2026",
       links: [
         {
@@ -302,6 +315,7 @@ export const portfolio = {
       completedAt: "2026.11",
       stack: ["Process Mining", "Predictive Process Monitoring", "Transformer"],
       awardLabel: "Best Presentation Award",
+      awardTier: "paper",
       venue: "ICICIC 2026",
       links: [
         {
@@ -313,13 +327,14 @@ export const portfolio = {
     },
     {
       id: "veterans-hospital-analysis",
-      title: "2026년 보훈 공공데이터·AI 활용 아이디어 공모전",
-      entryTitle: "AI 기반 준보훈병원 입지 및 커버리지 분석",
+      title: "Veterans Public Data & AI Idea Contest",
+      entryTitle: "AI-Based Location and Coverage Analysis for Quasi-Veterans Hospitals",
       description: "A public-data and spatial optimization project analyzing locations and service coverage for veterans hospitals.",
       period: "2026.08",
       completedAt: "2026.08",
       stack: ["Public Data", "Spatial Analysis", "MCLP", "OSRM"],
-      awardLabel: "장려상",
+      awardLabel: "Minister of Patriots and Veterans Affairs Award · Top 5",
+      awardTier: "merit",
       links: [
         {
           label: "Slides (PDF)",
@@ -330,13 +345,14 @@ export const portfolio = {
     },
     {
       id: "minimum-wage-impact-analysis",
-      title: "KOSSDA 2026 대학생 데이터 시각화 공모전",
-      entryTitle: "최저임금 인상은 더 나은 내일을 약속하는가?",
+      title: "KOSSDA Undergraduate Data Visualization Contest",
+      entryTitle: "Does a Minimum Wage Increase Promise a Better Tomorrow?",
       description: "A cross-validation study of macro- and micro-level data examining minimum wage changes and labor market structure.",
       period: "2026.08",
       completedAt: "2026.08",
       stack: ["Data Visualization", "Labor Market", "K-Means", "Statistical Analysis"],
-      awardLabel: "우수상",
+      awardLabel: "SNU KOSSDA Director's Award · Top 7",
+      awardTier: "excellence",
       links: [
         {
           label: "Entry (PDF)",

@@ -1,3 +1,4 @@
+import { renderCv } from "./apps/cv";
 import { workArchiveFolders, type WorkArchiveFolder } from "./apps/workArchive/folders";
 import { portfolio, type Project } from "./config/portfolio";
 import { createDefaultHitCounterStore, hitEvent, type HitCounterState } from "./os/hitCounter";
@@ -93,31 +94,35 @@ function section(content: HTMLElement, id: SectionId): HTMLElement {
   return node;
 }
 
-function awardTier(label: string): "grand" | "excellence" | "merit" | "paper" {
-  if (/최우수|대상/.test(label)) return "grand";
-  if (/우수/.test(label)) return "excellence";
-  if (/장려/.test(label)) return "merit";
-  return "paper";
+function escapeRegExp(value: string): string {
+  return value.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+}
+
+function awardName(label: string): string {
+  return label.split(" · ")[0];
+}
+
+function awardTierMap(): Map<string, "grand" | "excellence" | "merit" | "paper"> {
+  const map = new Map<string, "grand" | "excellence" | "merit" | "paper">();
+  awarded().forEach((item) => {
+    if (!item.awardLabel) return;
+    map.set(awardName(item.awardLabel), item.awardTier ?? "paper");
+  });
+  return map;
 }
 
 interface Row {
   date: string;
   body: (Node | string)[];
-  label?: HTMLElement;
 }
 
 function rows(items: Row[]): HTMLUListElement {
-  const list = el("ul", items.some((item) => item.label) ? "home-rows home-rows--labeled" : "home-rows");
-  items.forEach(({ date, body, label }) => {
+  const list = el("ul", "home-rows");
+  items.forEach(({ date, body }) => {
     const item = el("li");
     const main = el("div", "home-rows__body");
     main.append(...body);
-    item.append(el("span", "home-date", date));
-    if (label) {
-      label.classList.add("home-rows__label");
-      item.append(label);
-    }
-    item.append(main);
+    item.append(el("span", "home-date", date), main);
     list.append(item);
   });
   return list;
@@ -138,13 +143,18 @@ function authorLine(authors: string): HTMLElement {
   return line;
 }
 
+function conferenceName(project: Project, includeAcronym = false): string | undefined {
+  const full = project.status?.replace(/^(Presented|Accepted) at (the )?/, "").replace(/ · .*$/, "");
+  return includeAcronym ? full : full?.replace(/ \([^)]*\)$/, "");
+}
+
 function publication(project: Project): HTMLElement {
   const paper = el("article", "home-paper");
   paper.append(el("span", "home-paper__venue", project.venue ?? ""));
   const copy = el("div", "home-paper__copy");
   copy.append(el("h3", "", project.title));
   if (project.authors) copy.append(authorLine(project.authors));
-  const conference = project.status?.replace(/^(Presented|Accepted) at (the )?/, "").replace(/ · .*$/, "").replace(/ \([^)]*\)$/, "");
+  const conference = conferenceName(project);
   if (conference) copy.append(el("p", "home-paper__venue-name", conference));
   paper.append(copy);
   return paper;
@@ -192,7 +202,62 @@ function hitLine(): HTMLLIElement {
   return item;
 }
 
-function createSidebar(): HTMLElement {
+function cvLine(onOpen: () => void): HTMLLIElement {
+  const item = el("li");
+  const button = el("button", "home-hit home-cv-trigger");
+  button.type = "button";
+  button.append(icon("text"), el("span", "home-hit__label", "CV"));
+  button.addEventListener("click", onOpen);
+  item.append(button);
+  return item;
+}
+
+function createCvModal(): { modal: HTMLDivElement; open: () => void } {
+  const modal = el("div", "home-modal");
+  modal.setAttribute("role", "dialog");
+  modal.setAttribute("aria-modal", "true");
+  modal.setAttribute("aria-label", "CV.pdf");
+  modal.hidden = true;
+
+  const win = el("div", "home-modal__window raised");
+  const titlebar = el("div", "home-panel-title home-modal__titlebar");
+  const titleGroup = el("div", "home-modal__title");
+  titleGroup.append(icon("text"), el("span", "", "CV.pdf"));
+  const closeBtn = el("button", "home-modal__close classic-button raised", "×");
+  closeBtn.type = "button";
+  closeBtn.setAttribute("aria-label", "Close CV");
+  titlebar.append(titleGroup, closeBtn);
+
+  const body = el("div", "home-modal__body");
+  let mounted = false;
+
+  const close = () => {
+    modal.hidden = true;
+  };
+  const open = () => {
+    if (!mounted) {
+      body.append(renderCv());
+      mounted = true;
+    }
+    modal.hidden = false;
+    noteVisit("CV.pdf");
+    closeBtn.focus();
+  };
+
+  closeBtn.addEventListener("click", close);
+  modal.addEventListener("click", (event) => {
+    if (event.target === modal) close();
+  });
+  document.addEventListener("keydown", (event) => {
+    if (event.key === "Escape" && !modal.hidden) close();
+  });
+
+  win.append(titlebar, body);
+  modal.append(win);
+  return { modal, open };
+}
+
+function createSidebar(onOpenCv: () => void): HTMLElement {
   const sidebar = el("aside", "home-sidebar");
   const title = el("div", "home-panel-title", "Profile");
   title.prepend(icon("info"));
@@ -209,7 +274,7 @@ function createSidebar(): HTMLElement {
     item.append(icon(iconName), content);
     contacts.append(item);
   });
-  contacts.append(hitLine());
+  contacts.append(cvLine(onOpenCv), hitLine());
   sidebar.append(
     title,
     photo,
@@ -223,9 +288,9 @@ function createSidebar(): HTMLElement {
 }
 
 // The left column stays sticky; when it is taller than the window it sticks by its bottom edge instead.
-function createAside(): HTMLElement {
+function createAside(onOpenCv: () => void): HTMLElement {
   const aside = el("div", "home-aside");
-  aside.append(createSidebar(), createVisitorPanel());
+  aside.append(createSidebar(onOpenCv), createVisitorPanel());
   if ("ResizeObserver" in window) {
     new ResizeObserver(() => aside.style.setProperty("--aside-height", `${aside.offsetHeight}px`)).observe(aside);
   }
@@ -271,12 +336,15 @@ function createContent(): HTMLElement {
   );
 
   const news = section(content, "news");
-  const awardLabels = [...new Set(awarded().map((item) => item.awardLabel!))].sort((a, b) => b.length - a.length);
-  const awardPattern = new RegExp(`(${awardLabels.join("|")})`);
+  const tierByLabel = awardTierMap();
+  const awardLabels = [...new Set(awarded().map((item) => awardName(item.awardLabel!)))].sort(
+    (a, b) => b.length - a.length,
+  );
+  const awardPattern = new RegExp(`(${awardLabels.map(escapeRegExp).join("|")})`);
   news.append(rows(portfolio.news.slice(0, 5).map((item) => ({
     date: item.date,
     body: item.text.split(awardPattern).map((part, index) =>
-      index % 2 ? el("span", `home-award home-award--${awardTier(part)}`, part) : part),
+      index % 2 ? el("span", `home-award home-award--${tierByLabel.get(part) ?? "paper"}`, part) : part),
   }))));
 
   const publications = section(content, "publications");
@@ -284,11 +352,17 @@ function createContent(): HTMLElement {
     .forEach((item) => publications.append(publication(item)));
 
   const awards = section(content, "awards");
-  awards.append(rows(awarded().map((item) => ({
-    date: item.completedAt,
-    label: el("span", `home-award home-award--${awardTier(item.awardLabel!)}`, item.awardLabel!.replace(/ Award$/, "").replace(" Runner-up", "\nRunner-up").replace("Best Presentation", "Best\nPresentation")),
-    body: titled(item.venue ?? item.title, item.venue ? item.title : item.entryTitle),
-  }))));
+  awards.append(rows(awarded().map((item) => {
+    const label = item.awardLabel!;
+    const sub = el("span", "home-rows__sub");
+    const [name, rank] = label.split(" · ");
+    sub.append(el("span", `home-award home-award--${item.awardTier ?? "paper"}`, name));
+    if (rank) sub.append(` · ${rank}`);
+    return {
+      date: item.completedAt,
+      body: [...titled(item.venue ? (conferenceName(item, true) ?? item.venue) : item.title), sub],
+    };
+  })));
 
   const projects = section(content, "projects");
   projects.append(rows(archived("industry-projects").map((item) => ({
@@ -332,11 +406,12 @@ function trackActiveSection(home: HTMLElement): void {
 export function createHome(): HTMLElement {
   const home = el("div", "portfolio-home");
   home.id = "home";
+  const cvModal = createCvModal();
   const layout = el("div", "home-layout");
-  layout.append(createAside(), createContent());
+  layout.append(createAside(cvModal.open), createContent());
   const footer = el("footer", "home-footer");
   footer.textContent = `${portfolio.name} · ${portfolio.email}`;
-  home.append(createHeader(), layout, footer);
+  home.append(createHeader(), layout, footer, cvModal.modal);
   setActiveSection(home, homeSectionId(window.location.hash) ?? "about");
   trackActiveSection(home);
   return home;
